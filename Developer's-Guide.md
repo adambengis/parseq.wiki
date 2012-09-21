@@ -8,6 +8,6 @@
 
 4. Clone the ParSeq repository: `git clone git://github.com/linkedin/parseq.git`
 
-5. Use `ant test` to verify that the source code passes all unit tests.
+5. Use `ant test` to verify that the source code passes all unit tests. If you do not have node.js installed, you can skip the javascript tests with: `ant -Dno.test.tracevis=1 test`
 
 6. Use `ant dist` to build the ParSeq library into the dist directory.
