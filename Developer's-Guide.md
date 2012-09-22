@@ -32,6 +32,8 @@ We're following a model that follows a subset of the [github flow](http://scottc
 
 6. Once you get a :+1:, :shipit:, or the like from another committer, change to master, use `git merge --ff-only <feature-branch>` and then push your changes to the github repo.
 
+7. Cleanup the github repo by removing the branch using `git push :<feature-branch>`
+
 ## Non-Committers
 
 _Note: if you intend to make large changes, please let us know by [filing an issue](https://github.com/linkedin/parseq/issues)._
