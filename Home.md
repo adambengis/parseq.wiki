@@ -7,3 +7,8 @@ Some of the key benefits of ParSeq include:
 * Code reuse via task composition
 * Simple error propagation and recovery
 * Execution tracing and visualization
+
+Resources
+=========
+
+* [[Developer's Guide]] - documentation for contributors to ParSeq.
