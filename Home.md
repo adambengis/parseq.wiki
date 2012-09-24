@@ -26,7 +26,7 @@ Example Usage
 -------------
 
 For this example, suppose we want to get the home page for a few popular
-browsers in parallel and then combine them. In ParSeq, we would code this up as
+search engines in parallel and then combine them. In ParSeq, we would code this up as
 follows:
 
 ```java
