@@ -11,4 +11,4 @@ Some of the key benefits of ParSeq include:
 Resources
 =========
 
-* [[Developer's Guide]] - documentation for contributors to ParSeq.
+* [[Contributor's Guide]] - documentation for contributors to ParSeq.
