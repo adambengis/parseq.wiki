@@ -18,8 +18,6 @@ All contributions must be made under the Apache License, Version 2.0.
 
 ## Committers
 
-We're following a model that follows a subset of the [github flow](http://scottchacon.com/2011/08/31/github-flow.html):
-
 1. Master should always be left in a state where a new release can be made.
 
 2. Create a descriptively named branch off of master.
