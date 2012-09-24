@@ -32,6 +32,8 @@ _Note: if you intend to make large changes, please let us know by [filing an iss
 
 # Resources
 
+* [[Building ParSeq]]
+
 * [Issue Tracking](https://github.com/linkedin/parseq/issues)
 
 * [Continuous Integration](http://travis-ci.org/linkedin/parseq)
