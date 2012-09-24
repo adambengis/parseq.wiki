@@ -29,26 +29,27 @@ For this example, suppose we want to get the home page for a few popular
 browsers in parallel and then combine them. In ParSeq, we would code this up as
 follows:
 
+```java
+final Task<String> google = httpClient.fetch("http://www.google.com");
+final Task<String> bing = httpClient.fetch("http://www.bing.com");
+final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
 
-    final Task<String> google = httpClient.fetch("http://www.google.com");
-    final Task<String> bing = httpClient.fetch("http://www.bing.com");
-    final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
+final Task<String> combination = new BaseTask<String>() {
+    public Promise<String> run(Context ctx) {
+        String googleStr = google.get();
+        String bingStr = bing.get();
+        String yahooStr = yahoo.get();
 
-    final Task<String> combination = new BaseTask<String>() {
-        public Promise<String> run(Context ctx) {
-            String googleStr = google.get();
-            String bingStr = bing.get();
-            String yahooStr = yahoo.get();
+        // Build some combination out of the above three strings.
 
-            // Build some combination out of the above three strings.
+        return result;
+    }
+};
 
-            return result;
-        }
-    };
-
-    Task<String> tasks = Tasks.seq(Tasks.par(google, bing, yahoo),
-                                   combination);
-    engine.run(tasks);
+Task<String> tasks = Tasks.seq(Tasks.par(google, bing, yahoo),
+                               combination);
+engine.run(tasks);
+```
 
 This will first fetch the URL for various pages in parallel and after they have
 all been retrieved it will combine them using the `combination` task.
