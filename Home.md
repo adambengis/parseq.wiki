@@ -19,37 +19,101 @@ In ParSeq, we have a few basic concepts:
 * *seq*: composes an ordered list of Tasks that will be executed sequentially.
 * *Engine*: a pool of workers that executes Tasks.
 
-Example Usage
--------------
+A Simple Example
+----------------
 
-For this example, suppose we want to get the home page for a few popular
-search engines in parallel and then combine them. In ParSeq, we would code this up as
-follows:
+In this example we show how to fetch several pages in parallel and how to combine them once they've all been retrieved.
+
+First we can retrieve a single page using an asynchronous HTTP client as follows:
 
 ```java
 final Task<String> google = httpClient.fetch("http://www.google.com");
-final Task<String> bing = httpClient.fetch("http://www.bing.com");
-final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
-
-final Task<String> combination = new BaseTask<String>() {
-    public Promise<String> run(Context ctx) {
-        String googleStr = google.get();
-        String bingStr = bing.get();
-        String yahooStr = yahoo.get();
-
-        // Build some combination out of the above three strings.
-
-        return result;
-    }
-};
-
-Task<String> tasks = Tasks.seq(Tasks.par(google, bing, yahoo),
-                               combination);
-engine.run(tasks);
+engine.run(google);
+google.await();
+System.out.println("Google Page: " + google.get());
 ```
 
-This will first fetch the URL for various pages in parallel and after they have
-all been retrieved it will combine them using the `combination` task.
+This will print:
+
+```
+Google Page: <!doctype html><html>...
+```
+
+In this code snippet we don't really get any benefit from ParSeq. Essentially we create a task that can be run asynchronously, but then we block for completion using `google.await()`. In this case, the code is more complicated than issuing a simple synchronous call. We improve this slightly, by making it asynchronous:
+
+```java
+final Task<String> google = httpClient.fetch("http://www.google.com");
+google.addListener(new PromiseListener<String>() {
+  @Override
+  public void onResolved(final Promise<String> promise)
+  {
+    System.out.println("Google Page: " + promise.get());
+  }
+});
+engine.run(google);
+```
+
+This snippet is fully asynchronous. The thread that calls `engine.run(google)` will return immediately while the fetch of the Google home page may still be in progress. Once the Google home page has been retrieved the listener prints it's contents to the console.
+
+Instead of using a `PromiseListener`, we could have used another `Task`, as shown here:
+
+```java
+final Task<String> google = httpClient.fetch("http://www.google.com");
+final Task<Void> printResult = Tasks.action("printResult", new Runnable() {
+  @Override
+  public void run()
+  {
+    System.out.println("Google Page: " + google.get());
+  }
+});
+final Task<Void> plan = Tasks.seq(google, printResult);
+engine.run(plan);
+```
+
+In this snippet we've created a second task that prints out the result of getting the Google home page. We use `Tasks.seq` to tell the engine that it should first get the Google home page and then print the results. In this particular case a `PromiseListener` is a little easier to use. In general it is better to use a `Task` where possible, because they can be easily composed in ParSeq (e.g. using `Tasks.seq` and `Tasks.par`).
+
+Now, let's expand the example so that we can fetch a few more pages in parallel.
+
+```java
+final Task<String> google = httpClient.fetch("http://www.google.com");
+final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
+final Task<String> bing = httpClient.fetch("http://www.bing.com");
+
+final Task<Void> combineValues = Tasks.action("printResult", new Runnable() {
+  @Override
+  public void run()
+  {
+    // Com
+  }
+});
+
+final Task<Void> plan = Tasks.seq(Tasks.par(google, yahoo, bing),
+                                  printResult);
+engine.run(plan);
+```
+
+This example is again fully asynchronous. The home pages for Google, Yahoo, and Bing are all fetched in parallel while the original thread has returned to the calling code. We used `Tasks.par` to tell the engine to parallelize these HTTP requests. Once all of the responses have been retrieved, the `printResult` task is invoked.
+
+We can also do transforms on the data we retrieved. Here's a very simple transform that sums the length of the 3 pages that were fetched:
+
+```java
+final Task<String> google = httpClient.fetch("http://www.google.com");
+final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
+final Task<String> bing = httpClient.fetch("http://www.bing.com");
+
+final Task<Integer> sumLengths = Tasks.callable("sumLengths", new Callable<Integer>() {
+  @Override
+  public Integer call() throws Exception
+  {
+    return google.get().length() + yahoo.get().length() + bing.get().length();
+  }
+});
+
+final Task<Integer> plan = Tasks.seq(Tasks.par(google, yahoo, bing),
+                                     sumLengths);
+```
+
+The `plan` task can be given to an engine for execution and it's result value will be set to the sum of the length of the 3 fetched pages.
 
 For many more examples, please see the `example` module in the source code.
 
