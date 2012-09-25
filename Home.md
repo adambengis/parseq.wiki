@@ -39,7 +39,7 @@ This will print:
 Google Page: <!doctype html><html>...
 ```
 
-In this code snippet we don't really get any benefit from ParSeq. Essentially we create a task that can be run asynchronously, but then we block for completion using `google.await()`. In this case, the code is more complicated than issuing a simple synchronous call. We improve this slightly, by making it asynchronous:
+In this code snippet we don't really get any benefit from ParSeq. Essentially we create a task that can be run asynchronously, but then we block for completion using `google.await()`. In this case, the code is more complicated than issuing a simple synchronous call. We can improve this by making it asynchronous:
 
 ```java
 final Task<String> google = httpClient.fetch("http://www.google.com");
