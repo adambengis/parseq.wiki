@@ -117,6 +117,10 @@ final Task<Integer> plan = Tasks.seq(Tasks.par(google, yahoo, bing),
 
 The `plan` task can be given to an engine for execution and it's result value will be set to the sum of the length of the 3 fetched pages.
 
+Using ParSeq's trace visualization tools, we can visualize execution of the plan as a waterfall graph:
+
+[[images/sum-lengths-waterfall-example.png]]
+
 For many more examples, please see the `example` module in the source code.
 
 Resources
