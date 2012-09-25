@@ -126,5 +126,6 @@ For many more examples, please see the `example` module in the source code.
 Resources
 =========
 
-* [[Building ParSeq]] - guide for building ParSeq
-* [[Contributor's Guide]] - documentation for contributors to ParSeq.
+* [[Building ParSeq]]
+* [Latest Javadoc](http://linkedin.github.com/parseq/javadoc/latest/)
+* [[Contributor's Guide]]
