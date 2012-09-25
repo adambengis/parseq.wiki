@@ -13,11 +13,8 @@ Key Concepts
 
 In ParSeq, we have a few basic concepts:
 
-* *Promise*: like a Java Future, a Promise allows the user to get the result of
-  an asynchronous computation. However, a Promise allows the user to wait for
-  the result asynchronously instead of requiring a blocking `get` call.
-* *Task*: a Task is an action that can be scheduled with an Engine (see below).
-  Tasks can be sequenced using `seq` and `par` (see below).
+* *Promise*: like a Java Future, a Promise allows the user to get the result of an asynchronous computation. However, a Promise allows the user to wait for the result asynchronously instead of requiring a blocking `get` call.
+* *Task*: a Task is a deferred execution that can be executed by an Engine. All Tasks are also Promises, so you can wait for the result of a Task asynchronously. Tasks can be sequenced using `seq` and `par` (see below).
 * *par*: composes a group of Tasks that can be executed in parallel.
 * *seq*: composes an ordered list of Tasks that will be executed sequentially.
 * *Engine*: a pool of workers that executes Tasks.
