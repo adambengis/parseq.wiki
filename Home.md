@@ -79,11 +79,13 @@ final Task<String> google = httpClient.fetch("http://www.google.com");
 final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
 final Task<String> bing = httpClient.fetch("http://www.bing.com");
 
-final Task<Void> combineValues = Tasks.action("printResult", new Runnable() {
+final Task<Void> printResult = Tasks.action("printResult", new Runnable() {
   @Override
   public void run()
   {
-    // Com
+    System.out.println("Google Page: " + google.get());
+    System.out.println("Yahoo Page: " + yahoo.get());
+    System.out.println("Bing Page: " + bing.get());
   }
 });
 
