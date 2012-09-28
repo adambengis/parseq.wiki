@@ -136,22 +136,19 @@ The output looks like the following (click on it to enlarge it):
 
 [![Graphviz Example](images/classifier-graphviz-example.png)](images/classifier-graphviz-example.png)
 
+#### Tasks
 
-#### Generation of Edges Between Traces
-* Predecessor - For each predecessor, a solid edge would be added from the predecessor trace to the successor trace.
-* Potential predecessor - For each potential predecessor, a dash edge would be added from the predecessor trace to the successor trace.
+Tasks are represented as nodes in the graph. They have a name, a box with `@start-timestamp`, and a box with `+elapsed-timestamp`. The start-timestamp indicates when the task started in milliseconds relative to the start of the root task. The elapsed-timestamp indicate the time elapsed from the start of the task to the time it completed.
 
-#### Generation of Edges for Traces with Children
-* Source node (Parent start) - For each child trace, if the set of child traces does not contain a path to any other child traces (excluding itself) than an edge would be added from the source node to the child trace. A dash edge would be used for foster child and a sold edge for direct child.
-* Sink node (Parent end) - For each child trace, if there is no path from that child to any other child than an edge would be added from the child trace to the sink node. Solid edge would be used for both foster and direct child.
+Edges between tasks indicate ordering. For example, in the graph above `ConnectedClassifier` was configured to run after `getNetwork`. In some cases you may see a dashed line between tasks. This indicates that one task was declared to run after the other, but when the plan was executed the successor task was executed due to some other reason (like the completion of another task).
 
-A few notes about this view:
+#### Composite Tasks
 
-* Nodes have a name, a box with `@start-timestamp`, and a box with `+elapsed-timestamp`. The start-timestamp indicates when the task started in milliseconds relative to the start of the root task. The elapsed-timestamp indicate the time elapsed from the start of the task to the time it completed.
-* Solid lines indicate ordering. For example, in the graph above `ConnectedClassifier` ran after `getNetwork`.
-* Dashed boxes indicate a composite task. Children of the composite task are shown inside the dashed box.
-* Grey circles indicate where a composite task started.
-* Double circles indicate where a composite task finished.
+Composite tasks are tasks that trigger the execution of one or more child tasks. They are represented in the graph as a box with a dashed edge. Like tasks, they have a `@start-timestamp` and an `+elapsed-timestamp`. They also contain all of their child tasks.
+
+Composite tasks has a grey circle that represents where a composite task was started. They have a double circle to indicate where they finished.
+
+An edge from a grey circle - known as a source - to a task indicates that the task was kicked off as a direct result of executing the parent task. An edge from a task to a double circle - known as a sink - indicates that the task was one of the final tasks run before finishing the parent task. In some cases an edge between a task and a source or sink will be dashed. This indicates that the task could have been run in the context of the parent task but was actually run as a child of another task.
 
 <a id="table-view"></a>
 ### [Table View](#toc)
