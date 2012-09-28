@@ -37,7 +37,7 @@ new JsonTraceCodec().encode(trace, outputStream);
 
 Here `outputStream` is any Java `OutputStream` implementation. This will produce an output that has the following basic structure:
 
-```javascript
+```json
 {
   "traces": [
     {
