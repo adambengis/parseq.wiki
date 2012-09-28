@@ -87,7 +87,7 @@ Here `outputStream` is any Java `OutputStream` implementation. This will produce
 <a id="trace-tools"></a>
 ## [ParSeq Trace Tools](#toc)
 
-ParSeq has some tools for inspecting a trace. To use the tools, navigate to [`tools/tracevis`](https://github.com/linkedin/parseq/tree/master/tools/tracevis) in the source tree and follow the instructions in the README.
+ParSeq has some tools for inspecting a trace. To use the tools, navigate to [`tools/tracevis`](https://github.com/linkedin/parseq/tree/master/tools/tracevis) in the source tree and follow the instructions in the [README](https://github.com/linkedin/parseq/blob/master/tools/tracevis/README.md).
 
 Once you have the console up, copy the JSON trace into the "JSON Trace Input" box. If you just want to try out the viewer, you tre JSON trace below (which is also used to generate the visualization examples further down in this document).
 
