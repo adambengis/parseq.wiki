@@ -1,8 +1,20 @@
 ParSeq provides a couple of mechanisms for observing the execution of tasks. We have a mechanism for capturing traces as JSON data and rendering them, and we have logging facilities.
 
-# JSON Trace
+<a id="toc"></a>
+* [JSON Trace](#json-trace)
+    * [Getting a Trace](#getting-trace)
+    * [Saving the Trace as JSON](#saving-trace)
+    * [ParSeq Trace Tools](#trace-tools)
+        * [Waterfall View](#waterfall-view)
+        * [Graphviz View](#graphviz-view)
+        * [Table View](#table-view)
+* [Logging](#logging)
 
-## Getting a Task Trace
+<a id="json-trace"></a>
+# [JSON Trace](#toc)
+
+<a id="getting-trace"></a>
+## [Getting a Trace](#toc)
 
 At any time (even mid-execution) it is possible to ask a Task for it's trace information, using the following interaction:
 
@@ -27,7 +39,8 @@ task.addListener(new PromiseListener<Void>()
 });
 ```
 
-## Saving the Trace as JSON
+<a id="saving-trace"></a>
+## [Saving the Trace as JSON](#toc)
 
 ParSeq can serialize a trace to JSON using the following code:
 
@@ -71,7 +84,8 @@ Here `outputStream` is any Java `OutputStream` implementation. This will produce
 }
 ```
 
-## ParSeq Trace Tools
+<a id="trace-tools"></a>
+## [ParSeq Trace Tools](#toc)
 
 ParSeq has some tools for inspecting a trace. To use the tools, navigate to [`tools/tracevis`](https://github.com/linkedin/parseq/tree/master/tools/tracevis) in the source tree and follow the instructions in the README.
 
@@ -96,13 +110,15 @@ Each of the views uses a color scheme to indicate the status of a task.
 * **Yellow** indicates that a task was cancelled because its parent finished before the task itself finished
 * **Gray** indicates a task that was not finished (either successfully or with an error) at the time the trace was taken
 
-### Waterfall View
+<a id="waterfall-view"></a>
+### [Waterfall View](#toc)
 
 The waterfall view shows how long each task took to complete. Task names with a bold font are composite - they have child tasks. This view can give you a sense for which tasks in the graph took the most time to execute.
 
 [[images/classifier-waterfall-example.png]]
 
-### Graphviz View
+<a id="graphviz-view"></a>
+### [Graphviz View](#toc)
 
 The graphviz view currently generates text that can be fed into the `dot` tool in graphviz. To generate the output, follow these steps:
 
@@ -128,13 +144,15 @@ A few notes about this view:
 * Grey circles indicate where a composite task started.
 * Double circles indicate where a composite task finished.
 
-### Table View
+<a id="table-view"></a>
+### [Table View](#toc)
 
 The table view is a text representation of the JSON trace. This is the only view that shows a text representation of the result of a task (usually the `toString()` of the result object).
 
 [[images/classifier-table-example.png]]
 
-# Logging
+<a id="logging"></a>
+# [Logging](#toc)
 
 We have 3 types of loggers that log basic events as they occur:
 
