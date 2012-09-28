@@ -136,6 +136,15 @@ The output looks like the following (click on it to enlarge it):
 
 [![Graphviz Example](images/classifier-graphviz-example.png)](images/classifier-graphviz-example.png)
 
+
+#### Generation of Edges Between Traces
+* Predecessor - For each predecessor, a solid edge would be added from the predecessor trace to the successor trace.
+* Potential predecessor - For each potential predecessor, a dash edge would be added from the predecessor trace to the successor trace.
+
+#### Generation of Edges for Traces with Children
+* Source node (Parent start) - For each child trace, if the set of child traces does not contain a path to any other child traces (excluding itself) than an edge would be added from the source node to the child trace. A dash edge would be used for foster child and a sold edge for direct child.
+* Sink node (Parent end) - For each child trace, if there is no path from that child to any other child than an edge would be added from the child trace to the sink node. Solid edge would be used for both foster and direct child.
+
 A few notes about this view:
 
 * Nodes have a name, a box with `@start-timestamp`, and a box with `+elapsed-timestamp`. The start-timestamp indicates when the task started in milliseconds relative to the start of the root task. The elapsed-timestamp indicate the time elapsed from the start of the task to the time it completed.
