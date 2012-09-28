@@ -98,13 +98,39 @@ Each of the views uses a color scheme to indicate the status of a task.
 
 ### Waterfall View
 
+The waterfall view shows how long each task took to complete. Task names with a bold font are composite - they have child tasks. This view can give you a sense for which tasks in the graph took the most time to execute.
+
 [[images/classifier-waterfall-example.png]]
 
 ### Graphviz View
 
+The graphviz view currently generates text that can be fed into the `dot` tool in graphviz. To generate the output, follow these steps:
+
+1. Install [graphviz](http://www.graphviz.org/).
+
+2. Save the text content to a file. We'll use the name `graph.dot` for subsequent steps.
+
+3. Render the graph to a PDF use `dot` (part of the graphviz package):
+
+```shell
+dot -Tpdf < graph.dot > graph.pdf
+```
+
+The output looks like the following (click on it to enlarge it):
+
 [![Graphviz Example](images/classifier-graphviz-example.png)](images/classifier-graphviz-example.png)
 
+A few notes about this view:
+
+* Nodes have a name, a box with `@start-timestamp`, and a box with `+elapsed-timestamp`. The start-timestamp indicates when the task started in milliseconds relative to the start of the root task. The elapsed-timestamp indicate the time elapsed from the start of the task to the time it completed.
+* Solid lines indicate ordering. For example, in the graph above `ConnectedClassifier` ran after `getNetwork`.
+* Dashed boxes indicate a composite task. Children of the composite task are shown inside the dashed box.
+* Grey circles indicate where a composite task started.
+* Double circles indicate where a composite task finished.
+
 ### Table View
+
+The table view is a text representation of the JSON trace. This is the only view that shows a text representation of the result of a task (usually the `toString()` of the result object).
 
 [[images/classifier-table-example.png]]
 
