@@ -129,7 +129,7 @@ The graphviz view currently generates text that can be fed into the `dot` tool i
 3. Render the graph to a PDF use `dot` (part of the graphviz package):
 
 ```sh
-dot -Tpdf < graph.dot > graph.pdf
+dot -Tpdf -Grankdir=LR < graph.dot > graph.pdf
 ```
 
 The output looks like the following (click on it to enlarge it):
