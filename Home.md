@@ -6,7 +6,7 @@ Some of the key benefits of ParSeq include:
 * Serialized execution for non-blocking computation
 * Code reuse via task composition
 * Simple error propagation and recovery
-* Execution tracing and visualization
+* [Execution tracing and visualization](Tracing)
 
 Key Concepts
 ------------
