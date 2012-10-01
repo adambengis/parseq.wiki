@@ -1,8 +1,12 @@
-You can integrate ParSeq with your project using a dependency management tool (such as [Ivy](#ivy) or [Maven](#maven)), [download the binaries](#binaries) directly, or [build ParSeq from source](#source).
+The easiest way to get and use ParSeq is with a dependency management tool, such as [Ivy](#ivy) or [Maven](#maven). These and similar tools will automatically get all required dependencies for ParSeq.
+
+You can also [download the binaries][maven-central], but you must also download ParSeq's dependencies (see the `pom` for a list of dependencies).
+
+Lastly, if you want the very latest code or want to make changes to ParSeq, you can [build ParSeq from source](#source).
 
 # Dependency Management Integration
 
-ParSeq releases are hosted on the [Maven Central Repository][]. We provide steps for integration with two common dependency management tools in the following subsections.
+ParSeq releases are hosted on the [Maven Central Repository][maven-central]. We provide steps for integration with two common dependency management tools in the following subsections.
 
 <a name="ivy"></a>
 ## Ivy Integration
@@ -26,13 +30,6 @@ To integrate with a Maven project, add the code block below to your `pom` file. 
 </dependency>
 ```
 
-<a name="binaries"></a>
-# Binaries
-
-You can download the latest release of ParSeq (the JAR, javadoc, and sources) from the [Maven Central Repository][]. You can get older releases of ParSeq from this repository as well.
-
-We do not include dependencies in the JAR hosted directly on the Maven Central Repository, so be sure to check the pom file for necessary dependencies.
-
 <a name="source"></a>
 # Building ParSeq from Source
 
@@ -50,4 +47,4 @@ To build ParSeq:
 
 3. Use `ant dist` to build the ParSeq library into the dist directory.
 
-[Maven Central Repository]: http://search.maven.org/#search%7Cga%7C1%7Cg%3A%22com.linkedin.parseq%22%20AND%20a%3A%22parseq%22
+[maven-central]: http://search.maven.org/#search%7Cga%7C1%7Cg%3A%22com.linkedin.parseq%22%20AND%20a%3A%22parseq%22
