@@ -1,12 +1,22 @@
-ParSeq is available in binary and source form.
+You can integrate ParSeq with your project using a dependency management tool (such as [Ivy](#ivy) or [Maven](#maven)), [download the binaries](#binaries) directly, or [build ParSeq from source](#source).
 
-# Getting ParSeq Binaries
+# Dependency Management Integration
 
-ParSeq releases are published to the [Maven Central Repository](http://search.maven.org/).
+ParSeq releases are hosted on the [Maven Central Repository][]. We provide steps for integration with two common dependency management tools in the following subsections.
 
-## Maven
+<a name="ivy"></a>
+## Ivy Integration
 
-To use ParSeq with Maven, include this dependency (changing `version` as appropriate):
+To integrate with an Ivy project, add the code block below to your `ivy` file. Make sure to update `*rev*` to the release you intend to consume (for example: `1.0.0`).
+
+```
+<dependency org="com.linkedin.parseq" name="parseq" rev="*rev*" />
+```
+
+<a name="maven"></a>
+## Maven Integration
+
+To integrate with a Maven project, add the code block below to your `pom` file. Make sure to update `*version*` to the release you intend to consume (for example: `1.0.0`).
 
 ```
 <dependency>
@@ -16,18 +26,14 @@ To use ParSeq with Maven, include this dependency (changing `version` as appropr
 </dependency>
 ```
 
-## Ivy
+<a name="binaries"></a>
+# Binaries
 
-To use ParSeq with Ivy, include this dependency (changing `rev` as appropriate):
+You can download the latest release of ParSeq (the JAR, javadoc, and sources) from the [Maven Central Repository][]. You can get older releases of ParSeq from this repository as well.
 
-```
-<dependency org="com.linkedin.parseq" name="parseq" rev="1.0.0" />
-```
+We do not include dependencies in the JAR hosted directly on the Maven Central Repository, so be sure to check the pom file for necessary dependencies.
 
-## Binary Download
-
-The binaries for ParSeq can also be [downloaded directly](http://search.maven.org/#search%7Cga%7C1%7Cg%3A%22com.linkedin.parseq%22%20AND%20a%3A%22parseq%22).
-
+<a name="source"></a>
 # Building ParSeq from Source
 
 To build ParSeq from source, download and install the following build pre-requisites:
@@ -43,3 +49,5 @@ To build ParSeq:
 2. Use `ant test` to verify that the source code passes all unit tests. If you do not have node.js installed, you can skip the javascript tests with: `ant -Dno.test.tracevis=1 test`
 
 3. Use `ant dist` to build the ParSeq library into the dist directory.
+
+[Maven Central Repository]: http://search.maven.org/#search%7Cga%7C1%7Cg%3A%22com.linkedin.parseq%22%20AND%20a%3A%22parseq%22
