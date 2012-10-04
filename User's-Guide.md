@@ -115,6 +115,14 @@ class HttpRequestTask extends BaseTask<Response>
         promise.done(response);
         return response;
       }
+
+      @Override
+      public void onThrowable(final Throwable t)
+      {
+        // If there was an error then we should set it on the promise.
+        promise.fail(t);
+      }
+    });
     });
 
     // Return the promise to the ParSeq framework. It may or may not be
