@@ -1,4 +1,3 @@
-
 ## Getting ParSeq
 
 See [[Getting ParSeq]].
@@ -37,17 +36,19 @@ To stop the engine, use:
 ```java
 engine.shutdown();
 engine.awaitTermination(1, TimeUnit.SECOND);
+taskScheduler.shutdown();
+timerScheduler.shutdown();
 ```
 
-This will initiate shutdown (no new tasks can be executed, but old tasks are allowed to finish) and waits for the engine to quiesce within 1 second.
+This will initiate shutdown (no new tasks can be executed, but old tasks are allowed to finish) and waits for the engine to quiesce within 1 second. This also shuts down the executors that are used by ParSeq. ParSeq does not manage the lifecycle for these executors.
 
 ## Creating and Running Tasks
 
 Depending on the behavior needed, there are different ways to create Tasks in ParSeq:
 
-1. If your task is a computation, such as a non-blocking transform, [create a Callable task](#creating-callable-tasks).
+1. If your task involves computation, such as a non-blocking transform, [create a Callable task](#creating-callable-tasks).
 
-2. Other you will want to [create an asynchronous task](#creating-asynchronous-tasks) that extend [BaseTask](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html), which is the root of all tasks in ParSeq.
+2. Otherwise you will want to [create an asynchronous task](#creating-asynchronous-tasks) that extends [BaseTask](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html). BaseTask is the root of all tasks in ParSeq.
 
 Once you've created a Task, you can run it by submitting it to the Engine:
 
@@ -61,20 +62,20 @@ engine.run(task);
 A Callable task can be used to do simple non-blocking computations and transforms. Here's a trivial example of a Callable task that returns the length of an input string.
 
 ```java
-class GetLength implements Callable<Integer>
+class GetLengthTask implements Callable<Integer>
 {
   private final String _string;
   
-  public GetLength(String string) {
+  public GetLengthTask(String string) {
     _string = string;
   }
   
   @Override
-  public Integer call() throws Exception
-  {
+  public Integer call() throws Exception {
     return _string.length();
   }
-};
+}
+
 final Task<Integer> task = Tasks.callable("length of 'test str'", new GetLength("test str"));
 ```
 
@@ -83,55 +84,41 @@ Typically Callable tasks are used to transform the results of other tasks. See t
 <a name="creating-asynchronous-tasks"></a>
 ### Creating Asynchronous Tasks
 
-ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html]] can be extended to integrate with asynchronous library code and to provide custom task composition.
+ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html]] can be extended to integrate with asynchronous library code and to provide custom task composition. In this section we show an example of integrating with [Async Http Client](https://github.com/sonatype/async-http-client). The same ideas can be applied to other asynchronous libraries and frameworks.
 
-Suppose you have an asynchronous HTTP library that you want to use from ParSeq. The API for this library looks something like:
-
-```java
-public interface HttpClient
-{
-  void request(HttpRequest request, Callback<HttpResponse> response);
-}
-```
-
-`HttpRequest`, `HttpResponse`, and `Callback` are all classes from this HTTP client library (not ParSeq).
-
-To integrate the library into ParSeq, we'll create a new `HttpClientTask` as follows:
+To integrate the library into ParSeq, we'll create a new `HttpRequestTask` as follows:
 
 ```java
-public class HttpClientTask extends BaseTask<HttpResponse>
+class HttpRequestTask extends BaseTask<Response>
 {
-  private final HttpClient _httpClient;
-  private final HttpRequest _request;
+  private final Request _request;
 
-  public HttpClientTask(HttpClient httpClient, HttpRequest request)
-  {
-    _httpClient = httpClient;
+  public HttpRequestTask(Request request) {
+    super("Http request: " + request);
     _request = request;
   }
 
   @Override
-  protected Promise<HttpResponse> run(final Context context) throws Exception
-  {
-    // Create a settable promise. We'll use this to tell ParSeq when the
-    // HttpClient response has been received.
-    final SettablePromise<HttpResponse> promise = Promises.settable();
+  protected Promise<Response> run(final Context context) throws Exception {
+    // Create a settable promise. We'll use this to signal completion of this
+    // task once the response is received from the HTTP client.
+    final SettablePromise<Response> promise = Promises.settable();
 
-    // Send the request with HttpClient and register a callback that we can
-    // use to update our promise.
-    _httpClient.request(_request, new Callback<HttpResponse>() {
+    // Send the request and register a callback with the client that will
+    // set the response on our promise.
+    HTTP_CLIENT.prepareRequest(_request).execute(new AsyncCompletionHandler<Response>() {
       @Override
-      public void onResponse(final HttpResponse httpResponse)
-      {
-        // At this point the HttpClient has given us the HTTP response
+      public Response onCompleted(final Response response) throws Exception {
+        // At this point the HTTP client has given us the HTTP response
         // asynchronously. We set the response value on our promise to indicate
         // that the task is complete.
-        promise.done(httpResponse);
+        promise.done(response);
+        return response;
       }
     });
 
-    // Return the promise to the ParSeq framework. It may or may not be resolved
-    // at this point.
+    // Return the promise to the ParSeq framework. It may or may not be
+    // resolved by the time we return this promise.
     return promise;
   }
 }
@@ -141,7 +128,7 @@ The key ideas in the snippet above are:
 
 1. Create a [[SettablePromise|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/SettablePromise.html]] that will eventually get the result for the Task.
 
-2. Make a request via the library and add a listener for completion of the asynchronous operation.
+2. Issue a request via HTTP_CLIENT (this is an `AsyncHttpClient` instance) and add a listener for completion of the asynchronous operation.
 
 3. In the listener set the value on our settable promise.
 
@@ -152,44 +139,53 @@ The key ideas in the snippet above are:
 
 Many tasks are composed of other tasks that are run sequentially or in parallel. ParSeq makes it easy to sequence tasks using `seq` and to parallelize tasks using `par`.
 
-Suppose you have an HTTP client that can retreive web pages asynchronously (see above for example API), but we only need the HTTP content type. We can get the content type with the following code:
+Suppose we only need the HTTP content type for an HTTP URL. We can get the content type with the following code:
 
 ```java
-public class ContentTypeFetcher
-{
-  private final HttpClient _httpClient;
-
-  public ContentTypeFetcher(final HttpClient httpClient)
+public static Task<String> getContentType(final String url) {
+  return new BaseTask<String>("Get content type: " + url)
   {
-    _httpClient = httpClient;
-  }
+    @Override
+    protected Promise<String> run(final Context context) throws Exception {
+      // We only need to make a HEAD request to get the Content-Type header.
+      final Request request = new RequestBuilder()
+          .setUrl(url)
+          .setMethod("HEAD")
+          .build();
 
-  public Task<String> getContentType(URL url)
-  {
-    // Create an HttpClient task to make a HEAD request for the url
-    final Task<HttpResponse> head = new HttpClientTask(_httpClient, new HttpRequest(HttpRequest.HEAD, url));
+      // Create a task to make the HTTP request
+      final Task<Response> httpResponse = new HttpRequestTask(request);
 
-    final Task<String> contentType = Tasks.callable("getContentType", new Callable<String>()
-    {
-      @Override
-      public String call() throws Exception
-      {
-        // Get the Content-Type header from the HTTP response
-        return head.get().getHeader("Content-Type");
-      }
-    });
+      // Create a task to extract the Content-Type header from the response
+      final Task<String> contentType = Tasks.callable("Extract content type: " + url, new Callable<String>() {
+        @Override
+        public String call() throws Exception {
+          return httpResponse.get().getContentType();
+        }
+      });
 
-    // seq tells ParSeq to run the head task first and then run the contentType
-    // task. The result of the seq task is the value returned from the 
-    // contentType task.
-    return Tasks.seq(head, contentType);
-  }
+      // Sequence the tasks
+      final Task<String> plan = Tasks.seq(httpResponse, contentType);
+      context.run(plan);
+
+      return plan;
+    }
+  };
 }
 ```
 
-In this example `Tasks.seq` creates a new Task that will first run the `head` task and then run the `contentType` task. The result of a `seq` task is the result of the last task in the sequence.
+In this example we first build a HEAD request for the specified URL (`httpResponse` in the code above). We build a separate task for getting the content type from the http response. Finally we sequence these tasks using `Tasks.seq`, run them, and return them as the result of the composite task.
 
-TBD: `Tasks.par`
+Suppose we want to get the content type for a few different pages in parallel. We can do that pretty easily using our existing `getContentType(String)` method with `Tasks.par`:
+
+```java
+final Task<String> googleContentType = getContentType("http://www.google.com");
+final Task<String> bingContentType = getContentType("http://www.bing.com");
+final Task<String> yahooContentType = getContentType("http://www.yahoo.com");
+final Task<List<String>> fetchContentTypes = Tasks.par(googleContentType, bingContentType, yahooContentType);
+```
+
+`Tasks.par` creates a new task that will run the `googleContentType`, `bingContentType`, and `yahooContentType` tasks in parallel. 
 
 ## Handling Errors
 
