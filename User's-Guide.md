@@ -123,7 +123,6 @@ class HttpRequestTask extends BaseTask<Response>
         promise.fail(t);
       }
     });
-    });
 
     // Return the promise to the ParSeq framework. It may or may not be
     // resolved by the time we return this promise.
