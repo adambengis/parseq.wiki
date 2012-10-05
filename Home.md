@@ -1,11 +1,11 @@
-ParSeq is a framework that makes it easier to write and maintain fast, scalable applications in Java.
+ParSeq is a framework that makes it easier to write asynchronous code in Java.
 
 Some of the key benefits of ParSeq include:
 
 * Parallelization of asynchronous operations (such as IO)
 * Serialized execution for non-blocking computation
-* Code reuse via task composition
-* Simple error propagation and recovery
+* [[Code reuse via task composition|User's Guide#wiki-task-composition]]
+* [[Simple error propagation and recovery|User's Guide#wiki-handling-errors]]
 * [[Execution tracing and visualization|Tracing]]
 
 Key Concepts
