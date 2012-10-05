@@ -200,8 +200,74 @@ If a Task throws an exception in it's run method or if it returns a Promise with
 
 Sometimes degraded behavior is a better choice than simply propagating an exception. In those cases, there are two options for tasks that could depend on a task that has failed:
 
-1. Use `[[Promise.getError|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#getError()]]` to check for an error and perform some different behavior.
+1. Use `[[Promise.isFailed|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#isFailed()]]` to check for an error and perform some different behavior.
 2. Use `[[Promise.getErrorOrDefault|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#getOrDefault(P)]]` to automatically use a default value. This is only reasonable if the default value is inexpensive to create or can be reused for multiple failures.
+
+Let's add another url to fetch - one that does not exist and will yield a `ConnectException`:
+
+```java
+final Task<String> googleContentType = getContentType("http://www.google.com");
+final Task<String> bingContentType = getContentType("http://www.bing.com");
+final Task<String> yahooContentType = getContentType("http://www.yahoo.com");
+final Task<String> noPageContentType = getContentType("http://invalid-http-url");
+final Task<List<String>> fetchContentTypes = Tasks.par(googleContentType,
+                                                       bingContentType,
+                                                       yahooContentType,
+                                                       noPageContentType);
+```
+
+As is, the `ConnectException` will propagate from the noPageContentType task to the fetchContentTypes task. Code that tries to get the result from fetchContentTypes will instead get an exception.
+
+Suppose we want to get as many content types as possible and ignore the rest.
+
+One approach would be to mark the content type for failed requests as `null`. We could do that by changing the contentType task in getContentType. Recall the our contentType task looks like:
+
+```java
+// Create a task to extract the Content-Type header from the response
+final Task<String> contentType = Tasks.callable("Extract content type: " + url, new Callable<String>() {
+  @Override
+  public String call() throws Exception {
+    return httpResponse.get().getContentType();
+  }
+});
+```
+
+Instead we could check for an error and set our response to null:
+
+```java
+// Create a task to extract the Content-Type header from the response
+final Task<String> contentType = Tasks.callable("Extract content type: " + url, new Callable<String>() {
+  @Override
+  public String call() throws Exception {
+    if (httpResponse.isFailed()) {
+      return null;
+    }
+    return httpResponse.get().getContentType();
+  }
+});
+```
+
+Notice that we didn't have to change anything in the HTTP request task. What if someone else wrote the getContentType task and we still want to all of the successfully retrieved content types? We can change our fetchContentTypes tasks slightly (return type is narrower):
+
+```java
+final ParTask<String> fetchContentTypes = Tasks.par(googleContentType,
+                                                    bingContentType,
+                                                    yahooContentType,
+                                                    noPageContentType);
+```
+
+With `[[ParTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/ParTask.html]]` we can check to see if the task failed and if it did we can get the results from the parallelized tasks directly or we can get the list of successful responses:
+
+```java
+// This is the list of all content types we successfully retrieved
+final List<String> successful = fetchContentTypes.getSuccessful();
+
+// This is the list of all tasks that were embedded in the par task. We can
+// iterate over the list and extract successful responses.
+final List<Task<String>> tasks = fetchContentTypes.getTasks();
+```
+
+Of course, if we composed the fetchContentTypes, we could also go back to the original tasks and get their values directly as well.
 
 ## Using Timeouts
 
