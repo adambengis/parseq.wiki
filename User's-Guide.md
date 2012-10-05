@@ -1,5 +1,5 @@
 <a name="toc"></a>
-* [[Getting ParSeq]]
+* [Getting ParSeq](#getting-parseq)
 * [Key Concepts](#key-concepts)
 * [Creating an Engine](#creating-an-engine)
 * [Creating and Running Tasks](#creating-and-running-tasks)
@@ -8,9 +8,14 @@
     * [Task Composition](#task-composition)
 * [Handling Errors](#handling-errors)
 * [Using Timeouts](#using-timeouts)
-* [[Tracing]]
+* [Tracing](#tracing)
 
 ---
+
+<a name="getting-parseq"></a>
+## [Getting ParSeq](#toc)
+
+See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your project or to get the latest ParSeq binaries.
 
 <a name="key-concepts"></a>
 ## [Key Concepts](#toc)
@@ -360,3 +365,8 @@ public static class HttpRequestTask extends BaseTask<Response>
 ```
 
 ParSeq also provides a utility function, `[[Tasks.timeoutWithError(...)|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#timeoutWithError(long, java.util.concurrent.TimeUnit, com.linkedin.parseq.Task)]]`, which makes it easy to wrap an existing task with a timeout.
+
+<a name="tracing"></a>
+## [Tracing](#toc)
+
+See [[Tracing]] for details about ParSeq's tracing and visualization features.
