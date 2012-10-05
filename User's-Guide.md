@@ -1,8 +1,19 @@
-## Getting ParSeq
+<a name="toc"></a>
+* [[Getting ParSeq]]
+* [Key Concepts](#key-concepts)
+* [Creating an Engine](#creating-an-engine)
+* [Creating and Running Tasks](#creating-and-running-tasks)
+    * [Creating Callable Tasks](#creating-callable-tasks)
+    * [Creating Asynchronous Tasks](#creating-asynchronous-tasks)
+    * [Task Composition](#task-composition)
+* [Handling Errors](#handling-errors)
+* [Using Timeouts](#using-timeouts)
+* [[Tracing]]
 
-See [[Getting ParSeq]].
+---
 
-## Key Concepts
+<a name="key-concepts"></a>
+## [Key Concepts](#toc)
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
@@ -14,7 +25,8 @@ An **[Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/pars
 
 ParSeq is designed to make it easy to compose Tasks. A couple of common composition strategies are **[[par|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#par(java.lang.Iterable)]]**, which runs a list of tasks in parallel, and **[[seq|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#seq(java.lang.Iterable)]]**, which runs a list of tasks sequentially.
 
-## Creating an Engine
+<a name="creating-an-engine"></a>
+## [Creating an Engine](#toc)
 
 The [Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html) is used to run tasks in the ParSeq framework. To construct an instance, use:
 
@@ -42,7 +54,8 @@ timerScheduler.shutdown();
 
 This will initiate shutdown (no new tasks can be executed, but old tasks are allowed to finish) and waits for the engine to quiesce within 1 second. This also shuts down the executors that are used by ParSeq. ParSeq does not manage the lifecycle for these executors.
 
-## Creating and Running Tasks
+<a name="creating-and-running-tasks"></a>
+## [Creating and Running Tasks](#toc)
 
 Depending on the behavior needed, there are different ways to create Tasks in ParSeq:
 
@@ -57,7 +70,7 @@ engine.run(task);
 ```
 
 <a name="creating-callable-tasks"></a>
-### Creating Callable Tasks
+### [Creating Callable Tasks](#toc)
 
 A Callable task can be used to do simple non-blocking computations and transforms. Here's a trivial example of a Callable task that returns the length of an input string.
 
@@ -82,7 +95,7 @@ final Task<Integer> task = Tasks.callable("length of 'test str'", new GetLength(
 Typically Callable tasks are used to transform the results of other tasks. See the [Composing Tasks](#composing-tasks) section below for more details about how to do this.
 
 <a name="creating-asynchronous-tasks"></a>
-### Creating Asynchronous Tasks
+### [Creating Asynchronous Tasks](#toc)
 
 ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html]] can be extended to integrate with asynchronous library code and to provide custom task composition. In this section we show an example of integrating with [Async Http Client](https://github.com/sonatype/async-http-client). The same ideas can be applied to other asynchronous libraries and frameworks.
 
@@ -141,8 +154,8 @@ The key ideas in the snippet above are:
 
 4. Return our settable promise.
 
-<a name="builtin-task-composition"></a>
-### Built-in Task Composition
+<a name="task-composition"></a>
+### [Task Composition](#toc)
 
 Many tasks are composed of other tasks that are run sequentially or in parallel. ParSeq makes it easy to sequence tasks using `seq` and to parallelize tasks using `par`.
 
@@ -194,7 +207,8 @@ final Task<List<String>> fetchContentTypes = Tasks.par(googleContentType, bingCo
 
 `Tasks.par` creates a new task that will run the `googleContentType`, `bingContentType`, and `yahooContentType` tasks in parallel. 
 
-## Handling Errors
+<a name="handling-errors"></a>
+## [Handling Errors](#toc)
 
 If a Task throws an exception in it's run method or if it returns a Promise with an error it will be marked as failed. Calls to `task.get()` for a failed task will cause the task's exception to be rethrown (in a [PromiseException](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/PromiseException.html)). This default behavior causes errors to propagate up through chains of tasks where there are dependencies from one task to another, failed task.
 
@@ -269,7 +283,8 @@ final List<Task<String>> tasks = fetchContentTypes.getTasks();
 
 Of course, if we composed the fetchContentTypes, we could also go back to the original tasks and get their values directly as well.
 
-## Using Timeouts
+<a name="using-timeouts"></a>
+## [Using Timeouts](#toc)
 
 ParSeq comes with facilities for creating timeouts and dynamic timers. For example, suppose we're only willing to wait 200 milliseconds for a response from each of the pages we're fetching. We can easily add a timeout to our HttpRequestTask:
 
