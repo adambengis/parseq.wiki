@@ -15,4 +15,3 @@ Some of the key benefits of ParSeq include:
 * [[User's Guide]]
 * [[Latest Javadoc|http://linkedin.github.com/parseq/javadoc/latest/]]
 * [[Mailing List|https://groups.google.com/forum/#!forum/parseq-framework]]
-* [[Contributor's Guide]]
