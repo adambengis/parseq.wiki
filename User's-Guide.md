@@ -66,7 +66,7 @@ Depending on the behavior needed, there are different ways to create Tasks in Pa
 
 1. If your task involves computation, such as a non-blocking transform, [create a Callable task](#creating-callable-tasks).
 
-2. Otherwise you will want to [create an asynchronous task](#creating-asynchronous-tasks) that extends [BaseTask](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html). BaseTask is the root of all tasks in ParSeq.
+2. Otherwise you will want to [create an asynchronous task](#creating-asynchronous-tasks).
 
 Once you've created a Task, you can run it by submitting it to the Engine:
 
@@ -151,7 +151,7 @@ class HttpRequestTask extends BaseTask<Response>
 
 The key ideas in the snippet above are:
 
-1. Create a [[SettablePromise|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/SettablePromise.html]] that will eventually get the result for the Task.
+1. Create a [[SettablePromise|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/SettablePromise.html]] that will eventually get the result for the http request task.
 
 2. Issue a request via HTTP_CLIENT (this is an `AsyncHttpClient` instance) and add a listener for completion of the asynchronous operation.
 
@@ -266,7 +266,7 @@ final Task<String> contentType = Tasks.callable("Extract content type: " + url, 
 });
 ```
 
-Notice that we didn't have to change anything in the HTTP request task. What if someone else wrote the getContentType task and we still want to all of the successfully retrieved content types? We can change our fetchContentTypes tasks slightly (return type is narrower):
+Notice that we didn't have to change anything in the HTTP request task. What if someone else wrote the getContentType task and we still want to all of the successfully retrieved content types? We can change our fetchContentTypes tasks slightly to return `ParTask<String>` instead of `Task<List<String>>`:
 
 ```java
 final ParTask<String> fetchContentTypes = Tasks.par(googleContentType,
