@@ -201,6 +201,10 @@ public static Task<String> getContentType(final String url) {
 
 In this example we first build a HEAD request for the specified URL (`httpResponse` in the code above). We build a separate task for getting the content type from the http response. Finally we sequence these tasks using `Tasks.seq`, run them, and return them as the result of the composite task.
 
+When we run the above task to get the content-type for google we get a waterfall graph that looks like the following:
+
+[[images/users-guide-seq-example.png]]
+
 Suppose we want to get the content type for a few different pages in parallel. We can do that pretty easily using our existing `getContentType(String)` method with `Tasks.par`:
 
 ```java
@@ -211,6 +215,10 @@ final Task<List<String>> fetchContentTypes = Tasks.par(googleContentType, bingCo
 ```
 
 `Tasks.par` creates a new task that will run the `googleContentType`, `bingContentType`, and `yahooContentType` tasks in parallel. 
+
+When fetching these pages in parallel we get a waterfall graph that looks like the following:
+
+[[images/users-guide-par-example.png]]
 
 <a name="handling-errors"></a>
 ## [Handling Errors](#toc)
