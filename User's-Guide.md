@@ -36,6 +36,15 @@ ParSeq is designed to make it easy to compose Tasks. A couple of common composit
 The [Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html) is used to run tasks in the ParSeq framework. To construct an instance, use:
 
 ```java
+import com.linkedin.parseq.Engine;
+import com.linkedin.parseq.EngineBuilder;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+
+// ...
+
 final int numCores = Runtime.getRuntime().availableProcessors();
 final ExecutorService taskScheduler = Executors.newFixedThreadPool(numCores + 1);
 final ScheduledExecutorService timerScheduler = Executors.newSingleThreadScheduledExecutor(); 
@@ -80,6 +89,13 @@ engine.run(task);
 A Callable task can be used to do simple non-blocking computations and transforms. Here's a trivial example of a Callable task that returns the length of an input string.
 
 ```java
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+
+import java.util.concurrent.Callable;
+
+// ...
+
 class GetLengthTask implements Callable<Integer>
 {
   private final String _string;
@@ -107,6 +123,19 @@ ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedi
 To integrate the library into ParSeq, we'll create a new `HttpRequestTask` as follows:
 
 ```java
+import com.linkedin.parseq.BaseTask;
+import com.linkedin.parseq.Context;
+import com.linkedin.parseq.promise.Promise;
+import com.linkedin.parseq.promise.Promises;
+import com.linkedin.parseq.promise.SettablePromise;
+
+import com.ning.http.client.AsyncCompletionHandler;
+import com.ning.http.client.AsyncHttpClient;
+import com.ning.http.client.Request;
+import com.ning.http.client.Response;
+
+// ...
+
 class HttpRequestTask extends BaseTask<Response>
 {
   private final Request _request;
@@ -167,6 +196,18 @@ Many tasks are composed of other tasks that are run sequentially or in parallel.
 Suppose we only need the HTTP content type for an HTTP URL. We can get the content type with the following code:
 
 ```java
+import com.linkedin.parseq.BaseTask;
+import com.linkedin.parseq.Context;
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+import com.linkedin.parseq.promise.Promise;
+
+import com.ning.http.client.Request;
+import com.ning.http.client.RequestBuilder;
+import com.ning.http.client.Response;
+
+// ...
+
 public static Task<String> getContentType(final String url) {
   return new BaseTask<String>("Get content type: " + url)
   {
@@ -208,6 +249,11 @@ When we run the above task to get the content-type for google we get a waterfall
 Suppose we want to get the content type for a few different pages in parallel. We can do that pretty easily using our existing `getContentType(String)` method with `Tasks.par`:
 
 ```java
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+
+// ...
+
 final Task<String> googleContentType = getContentType("http://www.google.com");
 final Task<String> bingContentType = getContentType("http://www.bing.com");
 final Task<String> yahooContentType = getContentType("http://www.yahoo.com");
@@ -233,6 +279,11 @@ Sometimes degraded behavior is a better choice than simply propagating an except
 Let's add another url to fetch - one that does not exist and will yield a `ConnectException`:
 
 ```java
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+
+// ...
+
 final Task<String> googleContentType = getContentType("http://www.google.com");
 final Task<String> bingContentType = getContentType("http://www.bing.com");
 final Task<String> yahooContentType = getContentType("http://www.yahoo.com");
@@ -250,6 +301,11 @@ Suppose we want to get as many content types as possible and ignore the rest.
 One approach would be to mark the content type for failed requests as `null`. We could do that by changing the contentType task in getContentType. Recall the our contentType task looks like:
 
 ```java
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+
+// ...
+
 // Create a task to extract the Content-Type header from the response
 final Task<String> contentType = Tasks.callable("Extract content type: " + url, new Callable<String>() {
   @Override
@@ -262,6 +318,11 @@ final Task<String> contentType = Tasks.callable("Extract content type: " + url, 
 Instead we could check for an error and set our response to null:
 
 ```java
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+
+// ...
+
 // Create a task to extract the Content-Type header from the response
 final Task<String> contentType = Tasks.callable("Extract content type: " + url, new Callable<String>() {
   @Override
@@ -277,6 +338,11 @@ final Task<String> contentType = Tasks.callable("Extract content type: " + url, 
 Notice that we didn't have to change anything in the HTTP request task. What if someone else wrote the getContentType task and we still want to all of the successfully retrieved content types? We can change our fetchContentTypes tasks slightly to return `ParTask<String>` instead of `Task<List<String>>`:
 
 ```java
+import com.linkedin.parseq.ParTask;
+import com.linkedin.parseq.Tasks;
+
+// ...
+
 final ParTask<String> fetchContentTypes = Tasks.par(googleContentType,
                                                     bingContentType,
                                                     yahooContentType,
@@ -286,6 +352,10 @@ final ParTask<String> fetchContentTypes = Tasks.par(googleContentType,
 With `[[ParTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/ParTask.html]]` we can check to see if the task failed and if it did we can get the results from the parallelized tasks directly or we can get the list of successful responses:
 
 ```java
+import com.linkedin.parseq.Task;
+
+// ...
+
 // This is the list of all content types we successfully retrieved
 final List<String> successful = fetchContentTypes.getSuccessful();
 
@@ -302,6 +372,11 @@ Of course, if we composed the fetchContentTypes, we could also go back to the or
 ParSeq comes with facilities for creating timeouts and dynamic timers. For example, suppose we're only willing to wait 200 milliseconds for a response from each of the pages we're fetching. We can easily add a timeout to our HttpRequestTask:
 
 ```java
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+
+// ...
+
 // Create a timeout task and start the timer
 final Task<Void> timeoutTask = Tasks.action("timeout", new Runnable()
 {
@@ -319,6 +394,21 @@ First we create a new task that will set a `TimeoutException` on the promise ret
 For reference, the entire class (including timeout) now looks like:
 
 ```java
+import com.linkedin.parseq.BaseTask;
+import com.linkedin.parseq.Context;
+import com.linkedin.parseq.Task;
+import com.linkedin.parseq.Tasks;
+import com.linkedin.parseq.promise.Promise;
+import com.linkedin.parseq.promise.Promises;
+import com.linkedin.parseq.promise.SettablePromise;
+
+import com.ning.http.client.AsyncCompletionHandler;
+import com.ning.http.client.AsyncHttpClient;
+import com.ning.http.client.Request;
+import com.ning.http.client.Response;
+
+// ...
+
 public static class HttpRequestTask extends BaseTask<Response>
 {
   private final Request _request;
