@@ -1,6 +1,6 @@
 The easiest way to get and use ParSeq is with a dependency management tool, such as [Ivy](#ivy) or [Maven](#maven). These and similar tools will automatically get all required dependencies for ParSeq.
 
-You can also [download the binaries][maven-central], but you must also download ParSeq's dependencies (see the `pom` for a list of dependencies).
+You can also [download the binaries][maven-central], but you must also download ParSeq's dependencies (see the [`pom`][maven-central] for a list of dependencies).
 
 Lastly, if you want the very latest code or want to make changes to ParSeq, you can [build ParSeq from source](#source).
 
