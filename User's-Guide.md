@@ -269,7 +269,7 @@ When fetching these pages in parallel we get a waterfall graph that looks like t
 <a name="handling-errors"></a>
 ## [Handling Errors](#toc)
 
-If a Task throws an exception in it's run method or if it returns a Promise with an error it will be marked as failed. Calls to `task.get()` for a failed task will cause the task's exception to be rethrown (in a [PromiseException](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/PromiseException.html)). This default behavior causes errors to propagate up through chains of tasks where there are dependencies from one task to another, failed task.
+If a Task throws an exception in it's run method or if it returns a Promise with an error it will be marked as failed. Calls to `task.get()` for a failed task will cause the task's exception to be rethrown (in a [PromiseException](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/PromiseException.html)). This default behavior causes errors to propagate up through chains of tasks where there are dependencies from one task to another failed task.
 
 Sometimes degraded behavior is a better choice than simply propagating an exception. In those cases, there are two options for tasks that could depend on a task that has failed:
 
