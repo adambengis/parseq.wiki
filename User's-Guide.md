@@ -61,7 +61,7 @@ To stop the engine, use:
 
 ```java
 engine.shutdown();
-engine.awaitTermination(1, TimeUnit.SECOND);
+engine.awaitTermination(1, TimeUnit.SECONDS);
 taskScheduler.shutdown();
 timerScheduler.shutdown();
 ```
