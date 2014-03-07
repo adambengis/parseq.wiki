@@ -72,7 +72,7 @@ This will initiate shutdown (no new tasks can be executed, but old tasks are all
 <a name="note-about-rejection-policies"></a>
 ### [A Note About Rejection Policies](#toc)
 
-We do not recommend using the CallerRunsPolicy or the AbortPolicy with the underlying ParSeq task executor. The former may tie up unrelated threads (e.g. IO worker threads) in the execution of ParSeq tasks. The latter, as of v1.3.7, will cause a plan to be aborted if it cannot be rescheduled due to a `RejectedExecutionException`.
+We do not recommend using the `CallerRunsPolicy` or the `AbortPolicy` with the underlying ParSeq task executor. The former may tie up unrelated threads (e.g. IO worker threads) in the execution of ParSeq tasks. The latter, as of v1.3.7, will cause a plan to be aborted if it cannot be rescheduled due to a `RejectedExecutionException`.
 
 Instead we recommend using standard strategies for managing overload: back-pressure, load shedding, or degraded responses. In addition, the time spent on a plan can be bounded using a timeout task.
 
