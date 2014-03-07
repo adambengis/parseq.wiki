@@ -22,7 +22,7 @@ See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your pro
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
-A **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** is like a fully asynchronous Java Future. In Java, user code must call `future.get()` to wait for a Future to complete, which blocks the calling thread. A Promise provides a mechanism for adding a listener that will be notified when the Promise completes (`[[promise.addListener|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#addListener(com.linkedin.parseq.promise.PromiseListener)]]`).
+A **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** is like a fully asynchronous Java Future. In Java, user code must call `future.get()` to wait for a Future to complete, which blocks the calling thread. A Promise provides a mechanism for adding a listener that will be notified when the Promise completes ([[promise.addListener|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#addListener(com.linkedin.parseq.promise.PromiseListener)]]).
 
 A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously after the Task has returned from its run method. Tasks can be executed by an Engine (see below) or a Context (see below); they are not executed by the user directly.
 
