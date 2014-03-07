@@ -2,6 +2,7 @@
 * [Getting ParSeq](#getting-parseq)
 * [Key Concepts](#key-concepts)
 * [Creating an Engine](#creating-an-engine)
+    * [A Note about Rejection Policies](#note-about-rejection-policies)
 * [Creating and Running Tasks](#creating-and-running-tasks)
     * [Creating Callable Tasks](#creating-callable-tasks)
     * [Creating Asynchronous Tasks](#creating-asynchronous-tasks)
@@ -67,6 +68,13 @@ timerScheduler.shutdown();
 ```
 
 This will initiate shutdown (no new tasks can be executed, but old tasks are allowed to finish) and waits for the engine to quiesce within 1 second. This also shuts down the executors that are used by ParSeq. ParSeq does not manage the lifecycle for these executors.
+
+<a name="note-about-rejection-policies"></a>
+### [A Note About Rejection Policies](#toc)
+
+We do not recommend using the CallerRunsPolicy or the AbortPolicy with the underlying ParSeq task executor. The former may tie up unrelated threads (e.g. IO worker threads) in the execution of ParSeq tasks. The latter, as of v1.3.7, will cause a plan to be aborted if it cannot be rescheduled due to a `RejectedExecutionException`.
+
+Instead we recommend using standard strategies for managing overload: back-pressure, load shedding, or degraded responses. In addition, the time spent on a plan can be bounded using a timeout task.
 
 <a name="creating-and-running-tasks"></a>
 ## [Creating and Running Tasks](#toc)
