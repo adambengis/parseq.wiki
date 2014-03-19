@@ -126,7 +126,7 @@ Typically Callable tasks are used to transform the results of other tasks. See t
 <a name="creating-asynchronous-tasks"></a>
 ### [Creating Asynchronous Tasks](#toc)
 
-ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html]] can be extended to integrate with asynchronous library code and to provide custom task composition. In this section we show an example of integrating with [Async Http Client](https://github.com/sonatype/async-http-client). The same ideas can be applied to other asynchronous libraries and frameworks.
+ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html]] can be extended to integrate with asynchronous library code and to provide custom task composition. In this section we show an example of integrating with [Async Http Client](https://github.com/AsyncHttpClient/async-http-client). The same ideas can be applied to other asynchronous libraries and frameworks.
 
 To integrate the library into ParSeq, we'll create a new `HttpRequestTask` as follows:
 
