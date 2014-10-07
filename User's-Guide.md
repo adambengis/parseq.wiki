@@ -281,8 +281,8 @@ If a Task throws an exception in it's run method or if it returns a Promise with
 
 Sometimes degraded behavior is a better choice than simply propagating an exception. In those cases, there are two options for tasks that could depend on a task that has failed:
 
-1. Use `[[Promise.isFailed|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#isFailed()]]` to check for an error and perform some different behavior.
-2. Use `[[Promise.getErrorOrDefault|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#getOrDefault(P)]]` to automatically use a default value. This is only reasonable if the default value is inexpensive to create or can be reused for multiple failures.
+1. Use [[Promise.isFailed|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#isFailed()]] to check for an error and perform some different behavior.
+2. Use [[Promise.getErrorOrDefault|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#getOrDefault(P)]] to automatically use a default value. This is only reasonable if the default value is inexpensive to create or can be reused for multiple failures.
 
 Let's add another url to fetch - one that does not exist and will yield a `ConnectException`:
 
@@ -302,7 +302,7 @@ final Task<List<String>> fetchContentTypes = Tasks.par(googleContentType,
                                                        noPageContentType);
 ```
 
-As is, the `ConnectException` will propagate from the noPageContentType task to the fetchContentTypes task. Code that tries to get the result from fetchContentTypes will instead get an exception.
+As is, the `ConnectException` will propagate from the `noPageContentType` task to the fetchContentTypes task. Code that tries to get the result from fetchContentTypes will instead get an exception.
 
 Suppose we want to get as many content types as possible and ignore the rest.
 
@@ -357,7 +357,7 @@ final ParTask<String> fetchContentTypes = Tasks.par(googleContentType,
                                                     noPageContentType);
 ```
 
-With `[[ParTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/ParTask.html]]` we can check to see if the task failed and if it did we can get the results from the parallelized tasks directly or we can get the list of successful responses:
+With [[ParTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/ParTask.html]] we can check to see if the task failed and if it did we can get the results from the parallelized tasks directly or we can get the list of successful responses:
 
 ```java
 import com.linkedin.parseq.Task;
@@ -397,7 +397,7 @@ final Task<Void> timeoutTask = Tasks.action("timeout", new Runnable()
 context.createTimer(200, TimeUnit.MILLISECONDS, timeoutTask);
 ```
 
-First we create a new task that will set a `TimeoutException` on the promise returned from HttpRequestTask. If this task is invoked before a successful response is received then it will cause the task to fail. Next we schedule the timeout task to run 200 milliseconds later using the task's `[[Context|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Context.html]]`.
+First we create a new task that will set a `TimeoutException` on the promise returned from HttpRequestTask. If this task is invoked before a successful response is received then it will cause the task to fail. Next we schedule the timeout task to run 200 milliseconds later using the task's [[Context|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Context.html]].
 
 For reference, the entire class (including timeout) now looks like:
 
@@ -470,7 +470,7 @@ public static class HttpRequestTask extends BaseTask<Response>
 }
 ```
 
-ParSeq also provides a utility function, `[[Tasks.timeoutWithError(...)|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#timeoutWithError(long, java.util.concurrent.TimeUnit, com.linkedin.parseq.Task)]]`, which makes it easy to wrap an existing task with a timeout.
+ParSeq also provides a utility function, [[Tasks.timeoutWithError(...)|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#timeoutWithError(long, java.util.concurrent.TimeUnit, com.linkedin.parseq.Task)]], which makes it easy to wrap an existing task with a timeout.
 
 <a name="tracing"></a>
 ## [Tracing](#toc)
