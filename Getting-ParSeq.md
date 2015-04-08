@@ -11,7 +11,7 @@ ParSeq releases are hosted on the [Maven Central Repository][maven-central]. We 
 <a name="ivy"></a>
 ## Ivy Integration
 
-To integrate with an Ivy project, add the code block below to your `ivy` file. Make sure to update `*rev*` to the release you intend to consume (for example: `1.0.0`).
+To integrate with an Ivy project, add the code block below to your `ivy` file. Make sure to update `*rev*` to the release you intend to consume (for example: `2.0.0`).
 
 ```
 <dependency org="com.linkedin.parseq" name="parseq" rev="*rev*" />
@@ -20,13 +20,13 @@ To integrate with an Ivy project, add the code block below to your `ivy` file. M
 <a name="maven"></a>
 ## Maven Integration
 
-To integrate with a Maven project, add the code block below to your `pom` file. Make sure to update `*version*` to the release you intend to consume (for example: `1.0.0`).
+To integrate with a Maven project, add the code block below to your `pom` file. Make sure to update `*version*` to the release you intend to consume (for example: `2.0.0`).
 
 ```
 <dependency>
     <groupId>com.linkedin.parseq</groupId>
     <artifactId>parseq</artifactId>
-    <version>1.0.0</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
@@ -35,7 +35,7 @@ To integrate with a Maven project, add the code block below to your `pom` file. 
 
 To build ParSeq from source, download and install the following build pre-requisites:
 
-* [Java JDK 1.6](http://www.oracle.com/technetwork/java/javase/downloads/index.html). It is possible to compile ParSeq with Java 1.7 but our releases are compiled with Java 1.6.
+* [Java JDK 1.8](http://www.oracle.com/technetwork/java/javase/downloads/index.html).
 * [Apache Ant](http://ant.apache.org/index.html) 1.8.2 or later.
 * _Optionally_ [node.js](http://nodejs.org/) and [npm](https://github.com/isaacs/npm) for trace visualization.
 
