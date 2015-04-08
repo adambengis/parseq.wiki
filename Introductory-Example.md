@@ -5,10 +5,10 @@ You can find source code here: [IntroductoryExample](https://github.com/linkedin
 First we can retrieve a single page using an [asynchronous HTTP client](https://github.com/linkedin/parseq/tree/master/contrib/parseq-http-client) as follows:
 
 ```java
-final Task<Response> google = HttpClient.get("http://www.google.com").task();
-engine.run(google);
-google.await();
-System.out.println("Google Page: " + google.get().getResponseBody());
+    final Task<Response> google = HttpClient.get("http://www.google.com").task();
+    engine.run(google);
+    google.await();
+    System.out.println("Google Page: " + google.get().getResponseBody());
 ```
 
 This will print:
@@ -20,11 +20,11 @@ Google Page: <!doctype html><html>...
 In this code snippet we don't really get any benefit from ParSeq. Essentially we create a task that can be run asynchronously, but then we block for completion using `google.await()`. In this case, the code is more complicated than issuing a simple synchronous call. We can improve this by making it asynchronous:
 
 ```java
-final Task<String> google = HttpClient.get("http://www.google.com").task()
-    .map(response -> response.getResponseBody())
-    .andThen(body -> System.out.println("Google Page: " + body));
+    final Task<String> google = HttpClient.get("http://www.google.com").task()
+        .map(response -> response.getResponseBody())
+        .andThen(body -> System.out.println("Google Page: " + body));
 
-engine.run(google);
+    engine.run(google);
 ```
 
 We used `map` method to transform `Response` into the `String` and `andThen` method to print out result.
@@ -32,26 +32,26 @@ Now, let's expand the example so that we can fetch a few more pages in parallel.
 First, let's create a helper method that creates a task responsible for fetching page body given a URL.
 
 ```java
-private Task<String> fetchBody(String url) {
-  return HttpClient.get(url).task()
-      .map(response -> response.getResponseBody());
-}
+    private Task<String> fetchBody(String url) {
+      return HttpClient.get(url).task()
+          .map("getBody", response -> response.getResponseBody());
+    }
 ```
 
 Next, we will compose tasks to run in parallel using `Task.par`.
 
 ```java
-final Task<String> google = fetchBody("http://www.google.com");
-final Task<String> yahoo = fetchBody("http://www.yahoo.com");
-final Task<String> bing = fetchBody("http://www.bing.com");
+    final Task<String> google = fetchBody("http://www.google.com");
+    final Task<String> yahoo = fetchBody("http://www.yahoo.com");
+    final Task<String> bing = fetchBody("http://www.bing.com");
 
-final Task<String> plan = Task.par(google, yahoo, bing)
-    .map((g, y, b) -> "Google Page: " + g +" \n" +
-                      "Yahoo Page: " + y + "\n" +
-                      "Bing Page: " + b + "\n")
-    .andThen(System.out::println);
+    final Task<String> plan = Task.par(google, yahoo, bing)
+        .map((g, y, b) -> "Google Page: " + g +" \n" +
+                          "Yahoo Page: " + y + "\n" +
+                          "Bing Page: " + b + "\n")
+        .andThen(System.out::println);
 
-engine.run(plan);
+    engine.run(plan);
 ```
 
 This example is fully asynchronous. The home pages for Google, Yahoo, and Bing are all fetched in parallel while the original thread has returned to the calling code. We used `Tasks.par` to tell the engine to parallelize these HTTP requests. Once all of the responses have been retrieved they are transfomred into a `String` that is finally printed out.
