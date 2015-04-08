@@ -27,14 +27,13 @@ In this code snippet we don't really get any benefit from ParSeq. Essentially we
     engine.run(google);
 ```
 
-We used `map` method to transform `Response` into the `String` and `andThen` method to print out result.
+We used `map` method to transform *Response* into the *String* and `andThen` method to print out result.
 Now, let's expand the example so that we can fetch a few more pages in parallel.
 First, let's create a helper method that creates a task responsible for fetching page body given a URL.
 
 ```java
     private Task<String> fetchBody(String url) {
-      return HttpClient.get(url).task()
-          .map("getBody", response -> response.getResponseBody());
+      return HttpClient.get(url).task().map(response -> response.getResponseBody());
     }
 ```
 
