@@ -1,12 +1,14 @@
 In this example we show how to fetch several pages in parallel and how to combine them once they've all been retrieved.
 
-First we can retrieve a single page using an asynchronous HTTP client as follows:
+You can find source code here: [IntroductoryExample](https://github.com/linkedin/parseq/tree/master/contrib/parseq-examples/src/main/java/com/linkedin/parseq/example/introduction/IntroductoryExample.java).
+
+First we can retrieve a single page using an [asynchronous HTTP client](https://github.com/linkedin/parseq/tree/master/contrib/parseq-http-client) as follows:
 
 ```java
-final Task<String> google = httpClient.fetch("http://www.google.com");
+final Task<Response> google = HttpClient.get("http://www.google.com").task();
 engine.run(google);
 google.await();
-System.out.println("Google Page: " + google.get());
+System.out.println("Google Page: " + google.get().getResponseBody());
 ```
 
 This will print:
@@ -18,83 +20,60 @@ Google Page: <!doctype html><html>...
 In this code snippet we don't really get any benefit from ParSeq. Essentially we create a task that can be run asynchronously, but then we block for completion using `google.await()`. In this case, the code is more complicated than issuing a simple synchronous call. We can improve this by making it asynchronous:
 
 ```java
-final Task<String> google = httpClient.fetch("http://www.google.com");
-google.addListener(new PromiseListener<String>() {
-  @Override
-  public void onResolved(final Promise<String> promise)
-  {
-    System.out.println("Google Page: " + promise.get());
-  }
-});
+final Task<String> google = HttpClient.get("http://www.google.com").task()
+    .map(response -> response.getResponseBody())
+    .andThen(body -> System.out.println("Google Page: " + body));
+
 engine.run(google);
 ```
 
-This snippet is fully asynchronous. The thread that calls `engine.run(google)` will return immediately while the fetch of the Google home page may still be in progress. Once the Google home page has been retrieved the listener prints it's contents to the console.
-
-Instead of using a `PromiseListener`, we could have used another `Task`, as shown here:
-
-```java
-final Task<String> google = httpClient.fetch("http://www.google.com");
-final Task<Void> printResult = Tasks.action("printResult", new Runnable() {
-  @Override
-  public void run()
-  {
-    System.out.println("Google Page: " + google.get());
-  }
-});
-final Task<Void> plan = Tasks.seq(google, printResult);
-engine.run(plan);
-```
-
-In this snippet we've created a second task that prints out the result of getting the Google home page. We use `Tasks.seq` to tell the engine that it should first get the Google home page and then print the results. In this particular case a `PromiseListener` is a little easier to use. In general it is better to use a `Task` where possible, because they can be easily composed in ParSeq (e.g. using `Tasks.seq` and `Tasks.par`).
-
+We used `map` method to transform `Response` into the `String` and `andThen` method to print out result.
 Now, let's expand the example so that we can fetch a few more pages in parallel.
+First, let's create a helper method that creates a task responsible for fetching page body given a URL.
 
 ```java
-final Task<String> google = httpClient.fetch("http://www.google.com");
-final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
-final Task<String> bing = httpClient.fetch("http://www.bing.com");
+private Task<String> fetchBody(String url) {
+  return HttpClient.get(url).task()
+      .map(response -> response.getResponseBody());
+}
+```
 
-final Task<Void> printResult = Tasks.action("printResult", new Runnable() {
-  @Override
-  public void run()
-  {
-    System.out.println("Google Page: " + google.get());
-    System.out.println("Yahoo Page: " + yahoo.get());
-    System.out.println("Bing Page: " + bing.get());
-  }
-});
+Next, we will compose tasks to run in parallel using `Task.par`.
 
-final Task<Void> plan = Tasks.seq(Tasks.par(google, yahoo, bing),
-                                  printResult);
+```java
+final Task<String> google = fetchBody("http://www.google.com");
+final Task<String> yahoo = fetchBody("http://www.yahoo.com");
+final Task<String> bing = fetchBody("http://www.bing.com");
+
+final Task<String> plan = Task.par(google, yahoo, bing)
+    .map((g, y, b) -> "Google Page: " + g +" \n" +
+                      "Yahoo Page: " + y + "\n" +
+                      "Bing Page: " + b + "\n")
+    .andThen(System.out::println);
+
 engine.run(plan);
 ```
 
-This example is again fully asynchronous. The home pages for Google, Yahoo, and Bing are all fetched in parallel while the original thread has returned to the calling code. We used `Tasks.par` to tell the engine to parallelize these HTTP requests. Once all of the responses have been retrieved, the `printResult` task is invoked.
+This example is fully asynchronous. The home pages for Google, Yahoo, and Bing are all fetched in parallel while the original thread has returned to the calling code. We used `Tasks.par` to tell the engine to parallelize these HTTP requests. Once all of the responses have been retrieved they are transfomred into a `String` that is finally printed out.
 
-We can also do transforms on the data we retrieved. Here's a very simple transform that sums the length of the 3 pages that were fetched:
+We can do various transforms on the data we retrieved. Here's a very simple transform that sums the length of the 3 pages that were fetched:
 
 ```java
-final Task<String> google = httpClient.fetch("http://www.google.com");
-final Task<String> yahoo = httpClient.fetch("http://www.yahoo.com");
-final Task<String> bing = httpClient.fetch("http://www.bing.com");
-
-final Task<Integer> sumLengths = Tasks.callable("sumLengths", new Callable<Integer>() {
-  @Override
-  public Integer call() throws Exception
-  {
-    return google.get().length() + yahoo.get().length() + bing.get().length();
-  }
-});
-
-final Task<Integer> plan = Tasks.seq(Tasks.par(google, yahoo, bing),
-                                     sumLengths);
+    final Task<Integer> sumLengths =
+        Task.par(google.map(s -> s.length()),
+                 yahoo.map(s -> s.length()),
+                 bing.map(s -> s.length()))
+             .map((g, y, b) -> g + y + b);
 ```
 
-The `plan` task can be given to an engine for execution and it's result value will be set to the sum of the length of the 3 fetched pages.
+The `sumLengths` task can be given to an engine for execution and it's result value will be set to the sum of the length of the 3 fetched pages.
 
-Using ParSeq's [[trace visualization tools|Tracing]], we can visualize execution of the plan as a waterfall graph:
+Using ParSeq's [[trace visualization tools|Tracing]] we can visualize execution of the plan. Waterfall graph describes tasks execution in time (notice how all GET requests are executed in parallel):
 
 [[images/sum-lengths-waterfall-example.png]]
 
-For many more examples, please see the `example` module in the source code.
+Graphviz diagram best describes relationships between tasks:
+
+[[images/sum-lengths-graphviz-example.png]]
+
+For many more examples, please see the [parseq-example](https://github.com/linkedin/parseq/tree/master/contrib/parseq-example) contrib project in the source code.
