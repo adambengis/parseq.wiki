@@ -60,15 +60,15 @@ We can do various transforms on the data we retrieved. Here's a very simple tran
 
 ```java
     final Task<Integer> sumLengths =
-        Task.par(google.map(s -> s.length()),
-                 yahoo.map(s -> s.length()),
-                 bing.map(s -> s.length()))
-             .map((g, y, b) -> g + y + b);
+        Task.par(google.map("length", s -> s.length()),
+                 yahoo.map("length", s -> s.length()),
+                 bing.map("length",s -> s.length()))
+             .map("sum", (g, y, b) -> g + y + b);
 ```
 
 The `sumLengths` task can be given to an engine for execution and it's result value will be set to the sum of the length of the 3 fetched pages.
 
-Using ParSeq's [[trace visualization tools|Tracing]] we can visualize execution of the plan. Waterfall graph describes tasks execution in time (notice how all GET requests are executed in parallel):
+Notice that we added descriptions to tasks. e.g. `map("sum", (g, y, b) -> g + y + b)`. Using ParSeq's [[trace visualization tools|Tracing]] we can visualize execution of the plan. Waterfall graph describes tasks execution in time (notice how all GET requests are executed in parallel):
 
 [[images/sum-lengths-waterfall-example.png]]
 
