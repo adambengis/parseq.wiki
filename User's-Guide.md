@@ -4,12 +4,14 @@
 * [Creating an Engine](#creating-an-engine)
     * [A Note about Rejection Policies](#note-about-rejection-policies)
 * [Creating and Running Tasks](#creating-and-running-tasks)
-    * [Creating Callable Tasks](#creating-callable-tasks)
-    * [Creating Asynchronous Tasks](#creating-asynchronous-tasks)
-    * [Task Composition](#task-composition)
+    * [Transforming Tasks](#toc)
+    * [Composing Tasks](#toc)
 * [Handling Errors](#handling-errors)
 * [Using Timeouts](#using-timeouts)
+* [Cancelling](#cancelling)
 * [Tracing](#tracing)
+* [Unit Testing](#unit-testing)
+* [Integrating with ParSeq](#integrating-with-parseq)
 
 ---
 
@@ -23,13 +25,9 @@ See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your pro
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
-A **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** is like a fully asynchronous Java Future. In Java, user code must call `future.get()` to wait for a Future to complete, which blocks the calling thread. A Promise provides a mechanism for adding a listener that will be notified when the Promise completes ([[promise.addListener|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#addListener(com.linkedin.parseq.promise.PromiseListener)]]).
+A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously after the Task has returned from its run method. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of all tasks executed as a consequence of running a task.
 
-A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously after the Task has returned from its run method. Tasks can be executed by an Engine (see below) or a Context (see below); they are not executed by the user directly.
-
-An **[Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html)** is used to run tasks. Each Task has a **[Context](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Context.html)** which can be used to run sub-tasks.
-
-ParSeq is designed to make it easy to compose Tasks. A couple of common composition strategies are **[[par|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#par(java.lang.Iterable)]]**, which runs a list of tasks in parallel, and **[[seq|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#seq(java.lang.Iterable)]]**, which runs a list of tasks sequentially.
+An **[Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html)** is used to run tasks. Normally application has one instance of Engine.
 
 <a name="creating-an-engine"></a>
 ## [Creating an Engine](#toc)
@@ -37,20 +35,20 @@ ParSeq is designed to make it easy to compose Tasks. A couple of common composit
 The [Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html) is used to run tasks in the ParSeq framework. To construct an instance, use:
 
 ```java
-import com.linkedin.parseq.Engine;
-import com.linkedin.parseq.EngineBuilder;
+    import com.linkedin.parseq.Engine;
+    import com.linkedin.parseq.EngineBuilder;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+    import java.util.concurrent.ExecutorService;
+    import java.util.concurrent.Executors;
+    import java.util.concurrent.ScheduledExecutorService;
 
-// ...
+    // ...
 
-final int numCores = Runtime.getRuntime().availableProcessors();
-final ExecutorService taskScheduler = Executors.newFixedThreadPool(numCores + 1);
-final ScheduledExecutorService timerScheduler = Executors.newSingleThreadScheduledExecutor(); 
+    final int numCores = Runtime.getRuntime().availableProcessors();
+    final ExecutorService taskScheduler = Executors.newFixedThreadPool(numCores + 1);
+    final ScheduledExecutorService timerScheduler = Executors.newSingleThreadScheduledExecutor();
 
-final Engine engine = new EngineBuilder()
+    final Engine engine = new EngineBuilder()
         .setTaskExecutor(taskScheduler)
         .setTimerScheduler(timerScheduler)
         .build();
@@ -61,10 +59,10 @@ With these settings ParSeq will have `numCores + 1` threads available for execut
 To stop the engine, use:
 
 ```java
-engine.shutdown();
-engine.awaitTermination(1, TimeUnit.SECONDS);
-taskScheduler.shutdown();
-timerScheduler.shutdown();
+    engine.shutdown();
+    engine.awaitTermination(1, TimeUnit.SECONDS);
+    taskScheduler.shutdown();
+    timerScheduler.shutdown();
 ```
 
 This will initiate shutdown (no new tasks can be executed, but old tasks are allowed to finish) and waits for the engine to quiesce within 1 second. This also shuts down the executors that are used by ParSeq. ParSeq does not manage the lifecycle for these executors.
@@ -74,132 +72,94 @@ This will initiate shutdown (no new tasks can be executed, but old tasks are all
 
 We do not recommend using the `CallerRunsPolicy` or the `AbortPolicy` with the underlying ParSeq task executor. The former may tie up unrelated threads (e.g. IO worker threads) in the execution of ParSeq tasks. The latter, as of v1.3.7, will cause a plan to be aborted if it cannot be rescheduled due to a `RejectedExecutionException`.
 
-Instead we recommend using standard strategies for managing overload: back-pressure, load shedding, or degraded responses. In addition, the time spent on a plan can be bounded using a timeout task.
+Instead we recommend using standard strategies for managing overload: back-pressure, load shedding, or degraded responses. In addition, the time spent on a plan can be bounded using a timeouts.
 
 <a name="creating-and-running-tasks"></a>
 ## [Creating and Running Tasks](#toc)
 
-Depending on the behavior needed, there are different ways to create Tasks in ParSeq:
+Initially tasks are created by [integrating existing libraries with ParSeq](#integrating-with-parseq). If task involves non-blocking computation, it can be created using `Task.action()` or `Task.callable()`. We also provide `Task.value()` and `Task.failure()` for most trivial cases. New tasks are created by [transforming](#transforming-tasks) and [composing](#composiing-tasks) existing tasks.
 
-1. If your task involves computation, such as a non-blocking transform, [create a Callable task](#creating-callable-tasks).
+One note about ParSeq API: most of the methods that create new tasks have version that accept task decription. We recommend to give short, clear description to every task. It provides great value when it comes to debugging and troubleshooting using ParSeq's [tracing](#tracing) mechanisms.
 
-2. Otherwise you will want to [create an asynchronous task](#creating-asynchronous-tasks).
-
-Once you've created a Task, you can run it by submitting it to the Engine:
+It is important to understand that tasks are lazy. They are merely descriptions of computations that will happen when task is executed by engine. Once you've created a task, you can run it by submitting it to the engine:
 
 ```java
-engine.run(task);
+    engine.run(task);
 ```
 
-<a name="creating-callable-tasks"></a>
-### [Creating Callable Tasks](#toc)
+<a name="transforming-tasks"></a>
+### [Transforming Tasks](#toc)
 
-A Callable task can be used to do simple non-blocking computations and transforms. Here's a trivial example of a Callable task that returns the length of an input string.
-
+A main mechanism of transforming tasks is a `map` method.
+Suppose we only need the HTTP content type google home page. Having instance of a `Task<Response>` that makes HTTP HEAD request:
 ```java
-import com.linkedin.parseq.Task;
-import com.linkedin.parseq.Tasks;
-
-import java.util.concurrent.Callable;
-
-// ...
-
-class GetLengthTask implements Callable<Integer>
-{
-  private final String _string;
-  
-  public GetLengthTask(String string) {
-    _string = string;
-  }
-  
-  @Override
-  public Integer call() throws Exception {
-    return _string.length();
-  }
-}
-
-final Task<Integer> task = Tasks.callable("length of 'test str'", new GetLength("test str"));
+    Task<Response> head = HttpClient.head("http://www.google.com").task();
+```
+We can transform it into a task that returns the content type with the following code:
+```java
+    Task<String> contentType =
+      head.map("toContentType", response -> response.getContentType());
 ```
 
-Typically Callable tasks are used to transform the results of other tasks. See the [Composing Tasks](#composing-tasks) section below for more details about how to do this.
+Note that we did not modify existing `head` task. Instead, we created a new task that, when executed, will first run execute `head` task and, after it is resolved, it will apply provided transformation. If `head` task failed for any reason then the `contentType` task would also fail and provided transformation would not be invoked. This mechanism is described in details in [Handling Errors](#handling-errors) section.
 
-<a name="creating-asynchronous-tasks"></a>
-### [Creating Asynchronous Tasks](#toc)
+Using ParSeq's [tracing](#tracing) tools we get the following diagram:
+[[images/transforming-tasks-1.png]]
 
-ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html]] can be extended to integrate with asynchronous library code and to provide custom task composition. In this section we show an example of integrating with [Async Http Client](https://github.com/AsyncHttpClient/async-http-client). The same ideas can be applied to other asynchronous libraries and frameworks.
 
-To integrate the library into ParSeq, we'll create a new `HttpRequestTask` as follows:
-
+If there is a need to only consume result produced by a task then we can use `andThen` method:
 ```java
-import com.linkedin.parseq.BaseTask;
-import com.linkedin.parseq.Context;
-import com.linkedin.parseq.promise.Promise;
-import com.linkedin.parseq.promise.Promises;
-import com.linkedin.parseq.promise.SettablePromise;
+    Task<String> printContentType = contentType.andThen("print", System.out::println);
+```
 
-import com.ning.http.client.AsyncCompletionHandler;
-import com.ning.http.client.AsyncHttpClient;
-import com.ning.http.client.Request;
-import com.ning.http.client.Response;
+In above example we used Java 8 [Method Reference](https://docs.oracle.com/javase/tutorial/java/javaOO/methodreferences.html) but we could as well use [Lambda Expression](https://docs.oracle.com/javase/tutorial/java/javaOO/lambdaexpressions.html):
+```java
+    Task<String> printContentType = contentType.andThen("print", s -> System.out.println(s));
+```
 
-// ...
+Similarly, if we need to consume potential failure of a task we can use `onFailure` method:
+```java
+    Task<String> logFailure = contentType.onFailure("print stack trace", e -> e.printStackTrace());
+```
 
-class HttpRequestTask extends BaseTask<Response>
-{
-  private final Request _request;
+Sometimes it is useful to treat potential failures of tasks more explicitly. Task has `toTry` method that transforms `Task<T>` into `Task<Try<T>>` where [Try](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/function.Try.html) type explicitly represents possibility of task failure:
+```java
+    Task<Try<String>> contentType = 
+        head.map("toContentType", response -> response.getContentType()).toTry();
+    
+    Task<Try<String>> logContentType =
+        contentType.andThen("log", type -> {
+          if (type.isFailed()) {
+            type.getError().printStackTrace();
+          } else {
+            System.out.println("Content type: " + type.get());
+          }
+        });
+```
 
-  public HttpRequestTask(Request request) {
-    super("Http request: " + request);
-    _request = request;
-  }
+Finally, `transfomr` method combines `toTry` with `map`:
+```java
+    Task<Response> get = HttpClient.get("http://www.google.com").task();
 
-  @Override
-  protected Promise<Response> run(final Context context) throws Exception {
-    // Create a settable promise. We'll use this to signal completion of this
-    // task once the response is received from the HTTP client.
-    final SettablePromise<Response> promise = Promises.settable();
-
-    // Send the request and register a callback with the client that will
-    // set the response on our promise.
-    HTTP_CLIENT.prepareRequest(_request).execute(new AsyncCompletionHandler<Response>() {
-      @Override
-      public Response onCompleted(final Response response) throws Exception {
-        // At this point the HTTP client has given us the HTTP response
-        // asynchronously. We set the response value on our promise to indicate
-        // that the task is complete.
-        promise.done(response);
-        return response;
-      }
-
-      @Override
-      public void onThrowable(final Throwable t)
-      {
-        // If there was an error then we should set it on the promise.
-        promise.fail(t);
+    Task<Optional<String>> contents = get.transform("getContents", tryGet -> {
+      if (tryGet.isFailed()) {
+        return Success.of(Optional.empty());
+      } else {
+        return Success.of(Optional.of(tryGet.get().getResponseBody()));
       }
     });
-
-    // Return the promise to the ParSeq framework. It may or may not be
-    // resolved by the time we return this promise.
-    return promise;
-  }
-}
 ```
 
-The key ideas in the snippet above are:
+In example above `contents` task always completes successfully returning contents of google page wrapped with `Optional` or `Optional.empty()` if HTTP GET request failed.
 
-1. Create a [[SettablePromise|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/SettablePromise.html]] that will eventually get the result for the http request task.
+<a name="composiing-tasks"></a>
+### [Composing Tasks](#toc)
 
-2. Issue a request via HTTP_CLIENT (this is an `AsyncHttpClient` instance) and add a listener for completion of the asynchronous operation.
+Many tasks are composed of other tasks that are run sequentially or in parallel.
 
-3. In the listener set the value on our settable promise.
 
-4. Return our settable promise.
 
-<a name="task-composition"></a>
-### [Task Composition](#toc)
 
-Many tasks are composed of other tasks that are run sequentially or in parallel. ParSeq makes it easy to sequence tasks using `seq` and to parallelize tasks using `par`.
 
 Suppose we only need the HTTP content type for an HTTP URL. We can get the content type with the following code:
 
@@ -374,6 +334,48 @@ final List<Task<String>> tasks = fetchContentTypes.getTasks();
 
 Of course, if we composed the fetchContentTypes, we could also go back to the original tasks and get their values directly as well.
 
+
+
+
+
+
+
+
+
+
+Similarly, if we need to consume potential failure of a task we can use `onFailure` method:
+```java
+    Task<String> logFailure = contentType.onFailure("print stack trace", e -> e.printStackTrace());
+```
+
+Sometimes it is useful to treat potential failures of tasks more explicitly. Task has `toTry` method that transforms `Task<T>` into `Task<Try<T>>` where [Try](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/function.Try.html) type explicitly represents possibility of task failure:
+```java
+    Task<Try<String>> contentType = 
+        head.map("toContentType", response -> response.getContentType()).toTry();
+    
+    Task<Try<String>> logContentType =
+        contentType.andThen("log", type -> {
+          if (type.isFailed()) {
+            type.getError().printStackTrace();
+          } else {
+            System.out.println("Content type: " + type.get());
+          }
+        });
+```
+
+Finally, `transfomr` method is combination of `toTry` and `map`:
+
+
+
+
+
+
+
+
+
+
+
+
 <a name="using-timeouts"></a>
 ## [Using Timeouts](#toc)
 
@@ -472,7 +474,102 @@ public static class HttpRequestTask extends BaseTask<Response>
 
 ParSeq also provides a utility function, [[Tasks.timeoutWithError(...)|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Tasks.html#timeoutWithError(long, java.util.concurrent.TimeUnit, com.linkedin.parseq.Task)]], which makes it easy to wrap an existing task with a timeout.
 
+<a name="cancelling"></a>
+## [Cancelling](#toc)
+
 <a name="tracing"></a>
 ## [Tracing](#toc)
 
 See [[Tracing]] for details about ParSeq's tracing and visualization features.
+
+<a name="unit-testing"></a>
+## [Unit Testing](#toc)
+
+**TODO**
+
+<a name="integrating-with-parseq"></a>
+## [Integrating with ParSeq](#toc)
+
+Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
+
+A **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** is like a fully asynchronous Java Future. In Java, user code must call `future.get()` to wait for a Future to complete, which blocks the calling thread. A Promise provides a mechanism for adding a listener that will be notified when the Promise completes ([[promise.addListener|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html#addListener(com.linkedin.parseq.promise.PromiseListener)]]).
+
+A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously after the Task has returned from its run method. Tasks can be executed by an Engine (see below) or a Context (see below); they are not executed by the user directly.
+
+An **[Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html)** is used to run tasks. Each Task has a **[Context](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Context.html)** which can be used to run sub-tasks.
+
+<a name="creating-asynchronous-tasks"></a>
+### [Creating Asynchronous Tasks](#toc)
+
+ParSeq's [[BaseTask|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/BaseTask.html]] can be extended to integrate with asynchronous library code and to provide custom task composition. In this section we show an example of integrating with [Async Http Client](https://github.com/AsyncHttpClient/async-http-client). The same ideas can be applied to other asynchronous libraries and frameworks.
+
+To integrate the library into ParSeq, we'll create a new `HttpRequestTask` as follows:
+
+```java
+import com.linkedin.parseq.BaseTask;
+import com.linkedin.parseq.Context;
+import com.linkedin.parseq.promise.Promise;
+import com.linkedin.parseq.promise.Promises;
+import com.linkedin.parseq.promise.SettablePromise;
+
+import com.ning.http.client.AsyncCompletionHandler;
+import com.ning.http.client.AsyncHttpClient;
+import com.ning.http.client.Request;
+import com.ning.http.client.Response;
+
+// ...
+
+class HttpRequestTask extends BaseTask<Response>
+{
+  private final Request _request;
+
+  public HttpRequestTask(Request request) {
+    super("Http request: " + request);
+    _request = request;
+  }
+
+  @Override
+  protected Promise<Response> run(final Context context) throws Exception {
+    // Create a settable promise. We'll use this to signal completion of this
+    // task once the response is received from the HTTP client.
+    final SettablePromise<Response> promise = Promises.settable();
+
+    // Send the request and register a callback with the client that will
+    // set the response on our promise.
+    HTTP_CLIENT.prepareRequest(_request).execute(new AsyncCompletionHandler<Response>() {
+      @Override
+      public Response onCompleted(final Response response) throws Exception {
+        // At this point the HTTP client has given us the HTTP response
+        // asynchronously. We set the response value on our promise to indicate
+        // that the task is complete.
+        promise.done(response);
+        return response;
+      }
+
+      @Override
+      public void onThrowable(final Throwable t)
+      {
+        // If there was an error then we should set it on the promise.
+        promise.fail(t);
+      }
+    });
+
+    // Return the promise to the ParSeq framework. It may or may not be
+    // resolved by the time we return this promise.
+    return promise;
+  }
+}
+```
+
+The key ideas in the snippet above are:
+
+1. Create a [[SettablePromise|http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/SettablePromise.html]] that will eventually get the result for the http request task.
+
+2. Issue a request via HTTP_CLIENT (this is an `AsyncHttpClient` instance) and add a listener for completion of the asynchronous operation.
+
+3. In the listener set the value on our settable promise.
+
+4. Return our settable promise.
+
+
+**TODO blocking**
