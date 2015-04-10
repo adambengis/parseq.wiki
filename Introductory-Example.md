@@ -33,7 +33,8 @@ First, let's create a helper method that creates a task responsible for fetching
 
 ```java
     private Task<String> fetchBody(String url) {
-      return HttpClient.get(url).task().map(response -> response.getResponseBody());
+      return HttpClient.get(url).task()
+        .map("getBody", response -> response.getResponseBody());
     }
 ```
 
