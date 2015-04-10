@@ -61,7 +61,7 @@ We can do various transforms on the data we retrieved. Here's a very simple tran
     final Task<Integer> sumLengths =
         Task.par(google.map("length", s -> s.length()),
                  yahoo.map("length", s -> s.length()),
-                 bing.map("length",s -> s.length()))
+                 bing.map("length", s -> s.length()))
              .map("sum", (g, y, b) -> g + y + b);
 ```
 
