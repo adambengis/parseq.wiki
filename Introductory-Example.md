@@ -71,10 +71,10 @@ The `sumLengths` task can be given to an engine for execution and it's result va
 Notice that we added descriptions to tasks. e.g. `map("sum", (g, y, b) -> g + y + b)`. Using ParSeq's [[trace visualization tools|Tracing]] we can visualize execution of the plan.
 Waterfall graph describes tasks execution in time (notice how all GET requests are executed in parallel):
 
-[[images/sum-lengths-waterfall-example.png]]
+![sum-lengths-waterfall-example.png](images/sum-lengths-waterfall-example.png)
 
 Graphviz diagram best describes relationships between tasks:
 
-[[images/sum-lengths-graphviz-example.png]]
+![sum-lengths-graphviz-example.png](images/sum-lengths-graphviz-example.png)
 
 For many more examples, please see the [parseq-example](https://github.com/linkedin/parseq/tree/master/contrib/parseq-example) contrib project in the source code.
