@@ -350,7 +350,7 @@ In example above *length* task would fail with `java.lang.StringIndexOutOfBounds
 
 ![error-handling-1.png](images/error-handling-1.png)
 
-Often degraded behavior is a better choice than simply propagating an exception. If there exist a reasonable *fallback* value we can use `recover()` method to *recover* from a failure:
+Often degraded behavior is a better choice than simply propagating an exception. If there exist a reasonable *fallback* value we can use `recover()` method to recover from a failure:
 
 ```java
     Task<String> failing = Task.callable("hello", () -> {
@@ -361,11 +361,11 @@ Often degraded behavior is a better choice than simply propagating an exception.
         .recover("withDefault0", e -> 0);
 ```
 
-This time *length* task recovers from `java.lang.StringIndexOutOfBoundsException` with *fallback* default value 0. Notice that recovery function accepts exception that caused the failure as a parameter.
+This time *length* task recovers from `java.lang.StringIndexOutOfBoundsException` with fallback default value 0. Notice that recovery function accepts exception that caused the failure as a parameter.
 
 ![error-handling-2.png](images/error-handling-2.png)
 
-Sometimes we don't have fallback value ready but we can compute it using another task e.g. compute it asynchronously. In those cases we can use `recoverWith()` method. The difference between `recover()` and `recoverWith()` is that the latter returns an instance of `Task`. The following example shows how to use `recoverWith()` to fetch a user from main DB in case when fetching it from cache failed for any reason:
+Sometimes we don't have fallback value ready to be used but we can compute it using another task e.g. compute it asynchronously. In those cases we can use `recoverWith()` method. The difference between `recover()` and `recoverWith()` is that the latter returns an instance of `Task` that will be executed to obtain fallback value. The following example shows how to use `recoverWith()` to fetch a user from main DB in case when fetching it from cache has failed:
 
 ```java
     Task<Person> user = fetchFromCache(id)
@@ -385,7 +385,7 @@ It is a good idea to set a timeout on asynchronous tasks. ParSeq provides `withT
         .withTimeout(10, TimeUnit.MILLISECONDS);
 ```
 
-*google* task will fail with if fetching contents of google.com takes more 10ms.
+*google* task will fail with `TimeoutException` if fetching contents of google.com takes more 10ms.
 
 ![timeouts-1.png](images/timeouts-1.png)
 
