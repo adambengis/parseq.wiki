@@ -27,7 +27,7 @@ In this code snippet we don't really get any benefit from ParSeq. Essentially we
     engine.run(google);
 ```
 
-We used `map` method to transform *Response* into the *String* and `andThen` method to print out result.
+We used `map` method to transform `Response` into the `String` and `andThen` method to print out result.
 Now, let's expand the example so that we can fetch a few more pages in parallel.
 First, let's create a helper method that creates a task responsible for fetching page body given a URL.
 
@@ -76,5 +76,7 @@ Waterfall graph shows tasks execution in time (notice how all GET requests are e
 Graphviz diagram best describes relationships between tasks:
 
 ![sum-lengths-graphviz-example.png](images/sum-lengths-graphviz-example.png)
+
+For more in-depth description of ParSeq please visit [[User's Guide]].
 
 For many more examples, please see the [parseq-example](https://github.com/linkedin/parseq/tree/master/contrib/parseq-example) contrib project in the source code.
