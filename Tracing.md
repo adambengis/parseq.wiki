@@ -86,17 +86,17 @@ Once you have the trace visualization server up, copy the JSON trace into the "I
 
 The trace tool allows some basic filtering:
 
-* **User hidden tasks** when unchecked - hides tasks that user code indicated should not be displayed. This is unchecked by default, but can be checked to get a complete view of an execution.
+* **User hidden tasks** when checked - shows tasks that user code indicated should not be displayed. This is unchecked by default, but can be checked to get a complete view of an execution.
 
-* **System hidden tasks** when unchecked - hides tasks that the ParSeq system indicated should not be displayed. This is usually used to make it easier to see user tasks without the clutter of system tasks. This is unchecked by default.
+* **System hidden tasks** when checked - shows tasks that the ParSeq system indicated should not be displayed. This is unchecked by default to make it easier to see user tasks without the clutter of system tasks.
 
-* **Parent tasks** when unchecked - hides tasks that contains other tasks. In other words, with this option unchecked you will only see leaf tasks (tasks with no children). This option is checked by default.
+* **Parent tasks** when checked - shows tasks that contains other tasks. In other words, with this option unchecked you will only see leaf tasks (tasks with no children). This option is checked by default.
 
 Each of the views uses a color scheme to indicate the status of a task.
 
 * **Green** indicates success
 * **Red** indicates an error
-* **Yellow** indicates that a task was cancelled because its parent finished before the task itself finished
+* **Yellow** indicates that a task was cancelled with `EarlyFinishException` because its parent finished before the task itself finished
 * **Gray** indicates a task that was not finished (either successfully or with an error) at the time the trace was taken
 
 <a id="waterfall-view"></a>
@@ -115,27 +115,49 @@ The output (including System hidden tasks) looks like the following:
 
 ![classifier-graphviz-example.png](images/classifier-graphviz-example.png)
 
-Please note that you can interactively zoom in/out (use mousewheel or touchpad) as well as pan the view to see in details particular part of the diagram.
+You can interactively zoom in/out as well as pan the view to see in details particular part of the diagram. Use mouse, mousewheel, touchpad or zoom/pan control.
 
-Additionally *time slide* control allows you get a feeling about state of the plan at any given time of execution.
+Additionally *time slider* control helps you undesrtand how the plan progressed through time. We accurately measure when task was started and when it was finished but we dont measure it progress during the execution. This visualization interpolates completeness of each task based on it's start and stop time e.g. if task started at 3ms and finished at 7ms it will show that task was 75% complete when slider is at 6ms.
 
 ![timeslide.png](images/timeslide.png)
 
 Below is detailed description of elements of the diagrams generated in Graphviz View.
 
-#### Tasks
+Tasks are represented as nodes in the graph.
 
-Tasks are represented as nodes in the graph. They have a name, a box with `@start-time`, `self-time` and `+elapsed-time`. The start-time indicates when the task started in milliseconds relative to the start of the root task. The self-time indicates amount of time spent in ParSeq thread. The elapsed-timestamp indicates the time elapsed from the start of the task to the time it completed.
+![task.png](images/task.png)
 
-Edges between tasks indicate ordering. For example, in the graph above `ConnectedClassifier` was configured to run after `getNetwork`. In some cases you may see a dashed line between tasks. This indicates that one task was declared to run after the other, but when the plan was executed the successor task was executed due to some other reason (like the completion of another task).
+They have a `(1) name`, a box with `(2) @start-time`, `(3) self-time` and `(4) +elapsed-time`. The start-time indicates when the task started in milliseconds relative to the start of the root task. The self-time indicates amount of time spent in ParSeq thread. The elapsed-timestamp indicates the time elapsed from the start of the task to the time it completed.
 
-#### Parent Tasks
+Edges between tasks indicate ordering.
 
-Parent tasks are tasks that trigger the execution of one or more child tasks. They are represented in the graph as a box with a dashed edge. Like normal tasks, they have a `@start-time`, `self-time` and an `+elapsed-time`. They also contain all of their child tasks.
+![ordering.png](images/ordering.png)
 
-Composite tasks has a grey circle that represents where a composite task was started. They have a double circle to indicate where they finished.
+For example, in the graph above `fetch` task was run after `id` task.
 
-An edge from a grey circle - known as a source - to a task indicates that the task was kicked off as a direct result of executing the parent task. An edge from a task to a double circle - known as a sink - indicates that the task was one of the final tasks run before finishing the parent task. In some cases an edge between a task and a source or sink will be dashed. This indicates that the task could have been run in the context of the parent task but was actually run as a child of another task. In that case a child task will be placed outside the parent task.
+In some cases you may see a dashed line between tasks. This indicates that one task was declared to run after the other, but when the plan was executed the successor task was executed due to some other reason (like the completion of another task).
+
+Parent tasks are tasks that trigger the execution of one or more child tasks. They are represented in the graph as a box with a dashed edge.
+
+![parent.png](images/parent.png)
+
+Like normal tasks, they have a `(1) name`, `(2) @start-time`, `(3) self-time` and `(4) +elapsed-time`. They also contain all of their child tasks - `HEAD http://www.google.com` in example above.
+
+Parent tasks have a grey circle that represents where a parent task was started. They have a double circle to indicate where they finished. Color of double circle indicates the result type of the parent task.
+
+![timeouts-1.png](images/timeouts-1.png)
+
+An edge from a grey circle - known as a source - to a task indicates that the task was kicked off as a direct result of executing the parent task. In example above `withTimeout 10 ms` task directly caused execution of `timeoutTimer` task and `GET http://google.com` task.
+
+An edge from a task to a double circle - known as a sink - indicates that the task was one of the final tasks run before finishing the parent task. In example above `timeoutTask` was final task run before finishing teh parent task.
+
+In some cases an edge between a task and a sink will be dashed. This indicates that parent task did not wait for completion of that task. In example above `timeoutTimer` task failed the parent task with `TimeoutException` (notice red color of double circle) before `GET http://google.com` finished (dashed line between the child task and double circle means that parent finished before the child, moreover: yellow color means that `GET http://google.com` task was cancelled with `EarlyFinishException`).
+
+You may sometimes see dashed edge between source and a task that is located outside th eparent task.
+
+![outside-parent.png](images/outside-parent.png)
+
+This indicates that the task could have been run by the parent task but was actually run in some other way - by different parent task or even in the context of different plan. In example above `update` task would have run `log in` task but it already has run in the context of a different plan.
 
 <a id="table-view"></a>
 ### [Table View](#toc)
