@@ -30,7 +30,7 @@ See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your pro
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
-A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously after the Task has returned from its run method. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a task.
+A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but it's result can be set asynchronously. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
 
 An **[Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html)** is used to run tasks. Normally application has one instance of Engine.
 
@@ -84,9 +84,11 @@ Instead we recommend using standard strategies for managing overload: back-press
 
 Initially tasks are created by [integrating existing libraries with ParSeq](#integrating-with-parseq). If task involves non-blocking computation, it can be created using `Task.action()` or `Task.callable()`. We also provide `Task.value()` and `Task.failure()` for most trivial cases. New tasks are created by [transforming](#transforming-tasks) and [composing](#composiing-tasks) existing tasks.
 
-One note about ParSeq API: most of the methods that create new tasks have version that accept task decription. We recommend to give short, clear description to every task. It provides great value when it comes to debugging and troubleshooting using ParSeq's [tracing](#tracing) mechanisms.
+Few words about ParSeq API: most of the methods that create new tasks have version that accept task decription. We recommend to give short, clear description to every task. It provides great value when it comes to debugging and troubleshooting using ParSeq's [tracing](#tracing) mechanisms.
 
-It is important to understand that tasks are lazy. They are merely descriptions of computations that will happen when task is executed by engine. Once you've created a task, you can run it by submitting it to the engine:
+Almost every method on ParSeq `Task` interface creates a new instance of a `Task` that may refer to the task used to create it e.g. it might depend on it's result and cause it to run when executed by an engine.
+
+Tasks are lazy. They are descriptions of computations that will happen when task is executed by engine. Once you've created a task, you can run it by submitting it to the engine:
 
 ```java
     engine.run(task);
@@ -96,11 +98,11 @@ It is important to understand that tasks are lazy. They are merely descriptions 
 ### [Transforming Tasks](#toc)
 
 A main mechanism of transforming tasks is a `map()` method.
-Suppose we only need the HTTP content type google home page. Having instance of a `Task<Response>` that makes HTTP HEAD request:
+Suppose we only need the HTTP content type of google home page. Having instance of a `Task<Response>` that makes HTTP HEAD request:
 ```java
     Task<Response> head = HttpClient.head("http://www.google.com").task();
 ```
-We can transform it into a task that returns the content type with the following code:
+we can transform it into a task that returns the content type with the following code:
 ```java
     Task<String> contentType =
       head.map("toContentType", response -> response.getContentType());
@@ -108,7 +110,7 @@ We can transform it into a task that returns the content type with the following
 
 Note that existing `head` task has not been modified. Instead, a new task was created that, when executed, will first run `head` task and, after it is resolved, will apply provided transformation. If `head` task failed for any reason then the `contentType` task would also fail and provided transformation would not be invoked. This mechanism is described in details in [Handling Errors](#handling-errors) section.
 
-Using ParSeq's [tracing](#tracing) tools we get the following diagram:
+Using ParSeq's [tracing](#tracing) tools we would get the following diagram for the task above:
 
 ![transforming-tasks-1.png](images/transforming-tasks-1.png)
 
@@ -131,7 +133,7 @@ Similarly, if we need to consume potential failure of a task we can use `onFailu
 
 ![transforming-tasks-3.png](images/transforming-tasks-3.png)
 
-Sometimes it is useful to treat potential failures of tasks more explicitly. `toTry()` method that transforms `Task<T>` into `Task<Try<T>>` where [Try](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/function.Try.html) type explicitly represents possibility of task failure:
+Sometimes it is useful to treat potential failure of a task more explicitly. `toTry()` method that transforms `Task<T>` into `Task<Try<T>>` where [Try](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/function.Try.html) type explicitly represents possibility of task failure:
 ```java
     Task<Try<String>> contentType = 
         head.map("toContentType", response -> response.getContentType()).toTry();
@@ -194,7 +196,7 @@ We can use `Task.par()` method to compose tasks to run in parallel:
                                                   "Bing: "   + bing   + "\n");
 ```
 
-`Task.par()` creates a new task that will run the `googleContentType`, `bingContentType` tasks in parallel. We transformed result into `String` using `map()` method.
+`Task.par()` creates a new task that will run the `googleContentType` and `bingContentType` tasks in parallel. We transformed result into `String` using `map()` method.
 
 Diagram representing above example:
 
@@ -212,7 +214,7 @@ Bing: text/html; charset=utf-8
 
 We talk about sequential composition when we need to run tasks sequentially.
 
-ParSeq provides `andThen()` method that can be used to run a task after successful completion of anothe task:
+ParSeq provides `andThen()` method that can be used to run a task after successful completion of another task:
 
 ```java
     // task that processes payment
@@ -231,11 +233,9 @@ ParSeq provides `andThen()` method that can be used to run a task after successf
 
 In above example *shipProduct* task will run only if *processPayment* task finished successfully. Notice that *shipProduct* does not depend on an actual result of the task that proceeds it.
 
-In many situations second task directly depends on a result of first task. Let's discuss this on the following example.
+In many situations second task directly depends on a result of first task. Let's discuss this on the following example. Suppose we would like to get information about the first image from a given web page. We will write a task that will fetch a web page contents, find first reference to an image in it, fetch that image and return short description of it. We will have two asynchronous tasks: fetching page contents and fetching first image. Obviously second task depends on an actual result of the first task.
 
-Suppose we would like to get information about the first image from a given web page. We will write a task that will fetch a web page contents, find first reference to an image in it, fetch that image and return short description of it.
-
-Let's decompose this problem into smaller, understandable pieces. First we'll need tasks to fetch data given a URL. We need a version that treats contents as a `String` to fetch web page contents and one that treats contents as a binary data - for the image:
+Let's decompose this problem into smaller pieces. First we'll need tasks to fetch data given a URL. We need a version that treats contents as a `String` to fetch web page contents and one that treats contents as a binary data - for the image:
 
 ```java
   private Task<String> getAsString(String url) {
@@ -249,7 +249,7 @@ Let's decompose this problem into smaller, understandable pieces. First we'll ne
   }
 ```
 
-Having methods above we can write a method that returns info for an image, given it's URL:
+Having methods above we can write a method that returns info for an image (for simplicity just it's length), given it's URL:
 
 ```java
   private Task<String> info(String url) {
@@ -257,7 +257,7 @@ Having methods above we can write a method that returns info for an image, given
   }
 ```
 
-We will also need a way to find occurrence of first image give a web page contents. Naive implementation (serving just as an example) might look like this:
+We will also need a way to find occurrence of first image given a web page contents. Naive implementation (serving just as an example) might look like this:
 
 ```java
   private String findFirstImage(String body) {
@@ -268,7 +268,7 @@ We will also need a way to find occurrence of first image give a web page conten
   }
 ```
 
-We have all the pieces, let's combine them. First approach, using what we have seen so far:
+We have all the pieces, let's combine them. First approach, using `map()` method:
 
 ```java
 getAsString(url).map("firstImageInfo", body -> info(url + findFirstImage(body)));
@@ -286,7 +286,7 @@ Result of above expression has type `Task<String>`. This is such a common patter
 getAsString(url).flatMap("firstImageInfo", body -> info(url + findFirstImage(body)));
 ```
 
-Now we can write a method that returns info about first image of a given web page:
+Now we can write a method that returns info of a first image of a given web page:
 
 ```java
   private Task<String> firstImageInfo(String url) {
@@ -323,7 +323,7 @@ Finally let's combine sequential and parallel composition. We will, in parallel,
                                               "Bing: "   + bing   + "\n");
 ```
 
-Running task above results in the following trace:
+Running above task would yield the following trace:
 
 ![users-guide-composition-example.png](images/users-guide-composition-example.png)
 
@@ -365,7 +365,7 @@ This time *length* task recovers from `java.lang.StringIndexOutOfBoundsException
 
 ![error-handling-2.png](images/error-handling-2.png)
 
-Sometimes we don't have fallback value ready to be used but we can compute it using another task e.g. compute it asynchronously. In those cases we can use `recoverWith()` method. The difference between `recover()` and `recoverWith()` is that the latter returns an instance of `Task` that will be executed to obtain fallback value. The following example shows how to use `recoverWith()` to fetch a user from main DB in case when fetching it from cache has failed:
+Sometimes we don't have fallback value ready to be used but we can compute it using another task e.g. compute it asynchronously. In those cases we can use `recoverWith()` method. The difference between `recover()` and `recoverWith()` is that the latter returns an instance of a `Task` that will be executed to obtain fallback value. The following example shows how to use `recoverWith()` to fetch a user from main DB when fetching it from cache failed:
 
 ```java
     Task<Person> user = fetchFromCache(id)
@@ -385,7 +385,7 @@ It is a good idea to set a timeout on asynchronous tasks. ParSeq provides `withT
         .withTimeout(10, TimeUnit.MILLISECONDS);
 ```
 
-*google* task will fail with `TimeoutException` if fetching contents of google.com takes more 10ms.
+In above example *google* task will fail with `TimeoutException` if fetching contents of google.com takes more 10ms.
 
 ![timeouts-1.png](images/timeouts-1.png)
 
@@ -398,7 +398,7 @@ ParSeq supports tasks cancellation. Cancelling a task means that result of that 
 <a name="automatic-cancellation"></a>
 ### [Automatic Cancellation](#toc)
 
-Usually main goal of a task is to calculate a value. You can think of a task as an asynchronous function. Once the value has been calculated there is no point runing task again. Thus, ParSeq will run any task only once. Engine will recognize task that has been completed and will not run it again.
+Usually main goal of a task is to calculate a value. You can think of a task as an asynchronous function. Once the value has been calculated there is no point runing task again. Thus, ParSeq will run any task only once. Engine will recognize task that has been completed (or even started) and will not run it again.
 
 It is possible for the value of a task to be known before it finished running or even befor it is started. One of such cases occurs when we specify timeout for a task. After specified amount of time task is failed by *timeoutTimer* even though original task might still be running. In such cases ParSeq will automatically cancell original task with `EarlyFinishException` and, because of failure propagation, all tasksk that depend on it.
 
@@ -475,6 +475,6 @@ In order to integrate blocking API with ParSeq we can use `Task.blocking()` meth
 * `Callable` that executes blocking code
 * `Executor` instance on which callable will be called
 
-At runtime ParSeq will submit a blocking callable to provided executor and will complete the task it's result once it has completed.
+At runtime ParSeq will submit a blocking callable to provided executor and will complete the task with it's result once it has completed.
 
-Managing executors used for blocking calls it outside of ParSeq responsibilities.
+Managing executors used for blocking calls it outside of ParSeq responsibilities and is use case specific but we recommend to always limit number of threads used by executor, limit size of work queue and specify Rejection Policy other than `CallerRunsPolicy`.
