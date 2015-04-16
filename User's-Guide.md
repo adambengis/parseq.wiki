@@ -30,7 +30,7 @@ See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your pro
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
-A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but it's result can be set asynchronously. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
+A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
 
 An **[Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html)** is used to run tasks. Normally application has one instance of Engine.
 
@@ -86,7 +86,7 @@ Initially tasks are created by [integrating existing libraries with ParSeq](#int
 
 Few words about ParSeq API: most of the methods that create new tasks have version that accept task decription. We recommend to give short, clear description to every task. It provides great value when it comes to debugging and troubleshooting using ParSeq's [tracing](#tracing) mechanisms.
 
-Almost every method on ParSeq `Task` interface creates a new instance of a `Task` that may refer to the task used to create it e.g. it might depend on it's result and cause it to run when executed by an engine.
+Almost every method on ParSeq `Task` interface creates a new instance of a `Task` that may refer to the task used to create it e.g. it might depend on its result and cause it to run when executed by an engine.
 
 Tasks are lazy. They are descriptions of computations that will happen when task is executed by engine. Once you've created a task, you can run it by submitting it to the engine:
 
@@ -249,7 +249,7 @@ Let's decompose this problem into smaller pieces. First we'll need tasks to fetc
   }
 ```
 
-Having methods above we can write a method that returns info for an image (for simplicity just it's length), given it's URL:
+Having methods above we can write a method that returns info for an image (for simplicity just its length), given its URL:
 
 ```java
   private Task<String> info(String url) {
@@ -475,6 +475,6 @@ In order to integrate blocking API with ParSeq we can use `Task.blocking()` meth
 * `Callable` that executes blocking code
 * `Executor` instance on which callable will be called
 
-At runtime ParSeq will submit a blocking callable to provided executor and will complete the task with it's result once it has completed.
+At runtime ParSeq will submit a blocking callable to provided executor and will complete the task with its result once it has completed.
 
 Managing executors used for blocking calls it outside of ParSeq responsibilities and is use case specific but we recommend to always limit number of threads used by executor, limit size of work queue and specify Rejection Policy other than `CallerRunsPolicy`.

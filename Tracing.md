@@ -16,7 +16,7 @@ ParSeq provides a couple of mechanisms for observing the execution of tasks. We 
 <a id="getting-trace"></a>
 ## [Getting a Trace](#toc)
 
-At any time (even mid-execution) it is possible to ask a Task for it's trace information, using the following interaction:
+At any time (even mid-execution) it is possible to ask a Task for its trace information, using the following interaction:
 
 ```java
 final Task<String> task = ...;
@@ -24,7 +24,7 @@ engine.run(task);
 final Trace trace = task.getTrace();
 ```
 
-The Trace object includes information about the task such as it's name, when it was started and completed, it may include its value (see `setTraceValueSerializer()` method) and references to tasks that are related to the task. See the [Trace javadoc](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/trace/Trace.html) for details.
+The Trace object includes information about the task such as its name, when it was started and completed, it may include its value (see `setTraceValueSerializer()` method) and references to tasks that are related to the task. See the [Trace javadoc](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/trace/Trace.html) for details.
 
 <a id="saving-trace"></a>
 ## [Saving the Trace as JSON](#toc)
@@ -102,7 +102,7 @@ Each of the views uses a color scheme to indicate the status of a task.
 <a id="waterfall-view"></a>
 ### [Waterfall View](#toc)
 
-The waterfall view shows how long each task took to complete. Parent tasks, marked with little black triangles, are collapsable/expandable.Hovering over parent task greys out all tasks that are not one of it's descendants. This view can give you a sense for which tasks in the graph took the most time to execute.
+The waterfall view shows how long each task took to complete. Parent tasks, marked with little black triangles, are collapsable/expandable.Hovering over parent task greys out all tasks that are not one of its descendants. This view can give you a sense for which tasks in the graph took the most time to execute.
 
 ![classifier-waterfall-example.png](images/classifier-waterfall-example.png)
 
@@ -117,7 +117,7 @@ The output (including System hidden tasks) looks like the following:
 
 You can interactively zoom in/out as well as pan the view to see in details particular part of the diagram. Use mouse, mousewheel, touchpad or zoom/pan control.
 
-Additionally *time slider* control helps you undesrtand how the plan progressed through time. We accurately measure when task was started and when it was finished but we dont measure it progress during the execution. This visualization interpolates completeness of each task based on it's start and stop time e.g. if task started at 3ms and finished at 7ms it will show that task was 75% complete when slider is at 6ms.
+Additionally *time slider* control helps you undesrtand how the plan progressed through time. We accurately measure when task was started and when it was finished but we dont measure it progress during the execution. This visualization interpolates completeness of each task based on its start and stop time e.g. if task started at 3ms and finished at 7ms it will show that task was 75% complete when slider is at 6ms.
 
 ![timeslide.png](images/timeslide.png)
 
