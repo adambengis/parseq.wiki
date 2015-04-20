@@ -150,7 +150,7 @@ Sometimes it is useful to treat potential failure of a task more explicitly. `to
 
 ![transforming-tasks-4.png](images/transforming-tasks-4.png)
 
-Finally, `transfomr()` method combines `toTry()` with `map()`:
+Finally, `transform()` method combines `toTry()` with `map()`:
 ```java
     Task<Response> get = HttpClient.get("http://www.google.com").task();
 
