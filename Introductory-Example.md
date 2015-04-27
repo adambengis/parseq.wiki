@@ -79,4 +79,4 @@ Graphviz diagram best describes relationships between tasks:
 
 For more in-depth description of ParSeq please visit [[User's Guide]].
 
-For many more examples, please see the [parseq-example](https://github.com/linkedin/parseq/tree/master/contrib/parseq-example) contrib project in the source code.
+For many more examples, please see the [parseq-examples](https://github.com/linkedin/parseq/tree/master/contrib/parseq-examples) contrib project in the source code.
