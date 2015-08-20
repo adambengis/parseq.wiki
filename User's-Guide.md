@@ -425,7 +425,7 @@ To use it add the following dependency:
         <dependency>
             <groupId>com.linkedin.parseq</groupId>
             <artifactId>parseq</artifactId>
-            <version>2.0.0</version>
+            <version>2.0.5</version>
             <classifier>test</classifier>
             <scope>test</scope>
         </dependency>

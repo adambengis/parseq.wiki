@@ -11,7 +11,7 @@ ParSeq releases are hosted on the [Maven Central Repository][maven-central]. We 
 <a name="ivy"></a>
 ## Ivy Integration
 
-To integrate with an Ivy project, add the code block below to your `ivy` file. Make sure to update `*rev*` to the release you intend to consume (for example: `2.0.0`).
+To integrate with an Ivy project, add the code block below to your `ivy` file. Make sure to update `*rev*` to the release you intend to consume (for example: `2.0.5`).
 
 ```
 <dependency org="com.linkedin.parseq" name="parseq" rev="*rev*" />
@@ -20,13 +20,13 @@ To integrate with an Ivy project, add the code block below to your `ivy` file. M
 <a name="maven"></a>
 ## Maven Integration
 
-To integrate with a Maven project, add the code block below to your `pom` file. Make sure to update `*version*` to the release you intend to consume (for example: `2.0.0`).
+To integrate with a Maven project, add the code block below to your `pom` file. Make sure to update `*version*` to the release you intend to consume (for example: `2.0.5`).
 
 ```
 <dependency>
     <groupId>com.linkedin.parseq</groupId>
     <artifactId>parseq</artifactId>
-    <version>2.0.0</version>
+    <version>2.0.5</version>
 </dependency>
 ```
 

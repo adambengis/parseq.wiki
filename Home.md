@@ -8,7 +8,7 @@ Some of the key benefits of ParSeq include:
 * [[Simple error propagation and recovery|User's Guide#handling-errors]]
 * [[Execution tracing and visualization|Tracing]]
 
-ParSeq 2.0.0 requires java 8. If you are using older version of java please use ParSeq 1.4.2.
+ParSeq 2.*.* requires java 8. If you are using older version of java please use ParSeq 1.4.2.
 
 See [CHANGELOG](https://github.com/linkedin/parseq/blob/master/CHANGELOG.md) for list of changes.
 
