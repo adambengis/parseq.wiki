@@ -32,10 +32,10 @@ The Trace object includes information about the task such as its name, when it w
 ParSeq can serialize a trace to JSON using the following code:
 
 ```java
-new JsonTraceCodec().encode(trace, outputStream);
+TraceUtil.getJsonTrace(task);
 ```
 
-Here `outputStream` is any Java `OutputStream` implementation. This will produce an output that has the following basic structure:
+This will produce an output that has the following basic structure:
 
 ```json
 {
