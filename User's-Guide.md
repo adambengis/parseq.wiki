@@ -214,7 +214,7 @@ Bing: text/html; charset=utf-8
 
 We talk about sequential composition when we need to run tasks sequentially.
 
-ParSeq provides `andThen()` method that can be used to run a task after successful completion of another task:
+ParSeq provides `andThen()` method that can be used to run a task after completion of another task. Second tast is executed regardless of the result of first task i.e. even if the first task fails:
 
 ```java
     // task that processes payment
@@ -223,15 +223,13 @@ ParSeq provides `andThen()` method that can be used to run a task after successf
     // task that ships product
     Task<ShipmentInfo> shipProduct = shipProduct(...);
 
-    // this task will ship product only if payment was
-    // successfully processed
     Task<ShipmentInfo> shipAfterPayment =
         processPayment.andThen("shipProductAterPayment", shipProduct);
 ```
 
 ![andThen-1.png](images/andThen-1.png)
 
-In above example *shipProduct* task will run only if *processPayment* task finished successfully. Notice that *shipProduct* does not depend on an actual result of the task that proceeds it.
+In above example *shipProduct* task will run even if *processPayment* task fails. Notice that *shipProduct* does not depend on an actual result of the task that proceeds it.
 
 In many situations second task directly depends on a result of first task. Let's discuss this on the following example. Suppose we would like to get information about the first image from a given web page. We will write a task that will fetch a web page contents, find first reference to an image in it, fetch that image and return short description of it. We will have two asynchronous tasks: fetching page contents and fetching first image. Obviously second task depends on an actual result of the first task.
 
