@@ -165,7 +165,7 @@ Finally, `transform()` method combines `toTry()` with `map()`:
 
 ![transforming-tasks-5.png](images/transforming-tasks-5.png)
 
-In example above `contents` task always completes successfully returning contents of google page wrapped with `Optional` or `Optional.empty()` if HTTP GET request failed.
+In the example above `contents` task always completes successfully returning contents of google page wrapped with `Optional` or `Optional.empty()` if HTTP GET request failed.
 
 <a name="composiing-tasks"></a>
 ### [Composing Tasks](#toc)
@@ -214,7 +214,7 @@ Bing: text/html; charset=utf-8
 
 We talk about sequential composition when we need to run tasks sequentially.
 
-ParSeq provides `andThen()` method that can be used to run a task after completion of another task. Second tast is executed regardless of the result of first task i.e. even if the first task fails:
+ParSeq provides `andThen()` method that can be used to run a task after completion of another task. Second task is executed regardless of the result of first task i.e. even if the first task fails:
 
 ```java
     // task that processes payment
@@ -229,7 +229,7 @@ ParSeq provides `andThen()` method that can be used to run a task after completi
 
 ![andThen-1.png](images/andThen-1.png)
 
-In above example *shipProduct* task will run even if *processPayment* task fails. Notice that *shipProduct* does not depend on an actual result of the task that proceeds it.
+In the example above `shipProduct` task will run even if `processPayment` task fails. Notice that `shipProduct` does not depend on an actual result of the task that proceeds it.
 
 In many situations second task directly depends on a result of first task. Let's discuss this on the following example. Suppose we would like to get information about the first image from a given web page. We will write a task that will fetch a web page contents, find first reference to an image in it, fetch that image and return short description of it. We will have two asynchronous tasks: fetching page contents and fetching first image. Obviously second task depends on an actual result of the first task.
 
@@ -344,11 +344,11 @@ Main principle in ParSeq is that task failure is always propagated to tasks that
     Task<Integer> length = failing.map("length", s -> s.length());
 ```
 
-In example above *length* task would fail with `java.lang.StringIndexOutOfBoundsException` that was propagated from *failing* task.
+In example above `length` task would fail with `java.lang.StringIndexOutOfBoundsException` that was propagated from `failing` task.
 
 ![error-handling-1.png](images/error-handling-1.png)
 
-Often degraded behavior is a better choice than simply propagating an exception. If there exist a reasonable *fallback* value we can use `recover()` method to recover from a failure:
+Often degraded behavior is a better choice than simply propagating an exception. If there exist a reasonable `fallback` value we can use `recover()` method to recover from a failure:
 
 ```java
     Task<String> failing = Task.callable("hello", () -> {
@@ -359,7 +359,7 @@ Often degraded behavior is a better choice than simply propagating an exception.
         .recover("withDefault0", e -> 0);
 ```
 
-This time *length* task recovers from `java.lang.StringIndexOutOfBoundsException` with fallback default value 0. Notice that recovery function accepts exception that caused the failure as a parameter.
+This time `length` task recovers from `java.lang.StringIndexOutOfBoundsException` with fallback default value 0. Notice that recovery function accepts exception that caused the failure as a parameter.
 
 ![error-handling-2.png](images/error-handling-2.png)
 
@@ -383,7 +383,7 @@ It is a good idea to set a timeout on asynchronous tasks. ParSeq provides `withT
         .withTimeout(10, TimeUnit.MILLISECONDS);
 ```
 
-In above example *google* task will fail with `TimeoutException` if fetching contents of google.com takes more 10ms.
+In above example `google` task will fail with `TimeoutException` if fetching contents of google.com takes more 10ms.
 
 ![timeouts-1.png](images/timeouts-1.png)
 
@@ -396,9 +396,9 @@ ParSeq supports tasks cancellation. Cancelling a task means that result of that 
 <a name="automatic-cancellation"></a>
 ### [Automatic Cancellation](#toc)
 
-Usually main goal of a task is to calculate a value. You can think of a task as an asynchronous function. Once the value has been calculated there is no point runing task again. Thus, ParSeq will run any task only once. Engine will recognize task that has been completed (or even started) and will not run it again.
+Usually the main goal of a task is to calculate a value. You can think of a task as an asynchronous function and once the value has been calculated there is no point in running the same task again. Thus, ParSeq will run any task only once. Engine will recognize task that has been completed (or even started) and will not run it again.
 
-It is possible for the value of a task to be known before it finished running or even befor it is started. One of such cases occurs when we specify timeout for a task. After specified amount of time task is failed by *timeoutTimer* even though original task might still be running. In such cases ParSeq will automatically cancell original task with `EarlyFinishException` and, because of failure propagation, all tasksk that depend on it.
+It is possible for the value of a task to be known before it finishes its execution or even before it starts. One of such cases occurs when we specify timeout for a task. After the specified time duration, the task will be marked as failed by `timeoutTimer` even though the task execution might still be running. In such cases ParSeq will automatically cancel the original task with `EarlyFinishException` and all its dependent tasks due to failure propagation.
 
 Recall [timeout](#using-timeouts) example:
 
