@@ -415,7 +415,7 @@ See [[Tracing]] for details about ParSeq's tracing and visualization features.
 <a name="unit-testing"></a>
 ## [Unit Testing](#toc)
 
-ParSeq comes with a `test` classified artifact that contains [BaseEngineTest](https://github.com/linkedin/parseq/blob/src-test/com/linkedin/parseq/BaseEngineTest.java) which can be used as a base class for ParSeq-related tests. It will automatically create and shut down engine for every test case and provides many usefult methods for running and tracing tasks.
+ParSeq comes with a `test` classified artifact that contains [BaseEngineTest](https://github.com/linkedin/parseq/blob/master/src-test/com/linkedin/parseq/BaseEngineTest.java) which can be used as a base class for ParSeq-related tests. It will automatically create and shut down engine for every test case and provides many usefult methods for running and tracing tasks.
 
 To use it add the following dependency:
 
