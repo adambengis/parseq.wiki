@@ -13,7 +13,7 @@
 * [Cancelling](#cancelling)
     * [Automatic Cancellation](#automatic-cancellation)
 * [Retrying](#retrying)
-    * [Retry Examples](#rerty-examples)
+    * [Retry Examples](#retry-examples)
     * [Error classification](#error-classification)
     * [Termination policies](#termination-policies)
     * [Backoff policies](#backoff-policies)
