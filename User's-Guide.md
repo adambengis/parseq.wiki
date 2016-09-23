@@ -12,11 +12,11 @@
 * [Using Timeouts](#using-timeouts)
 * [Cancelling](#cancelling)
     * [Automatic Cancellation](#automatic-cancellation)
-* [Retrying](#retries)
-    * [Examples](#retries-examples)
-    * [Error classification](#retries-error-classification)
-    * [Termination policies](#retries-termination-policies)
-    * [Backoff policies](#retries-backoff-policies)
+* [Retrying](#retrying)
+    * [Retry Examples](#rerty-examples)
+    * [Error classification](#error-classification)
+    * [Termination policies](#termination-policies)
+    * [Backoff policies](#backoff-policies)
 * [Tracing](#tracing)
 * [Unit Testing](#unit-testing)
 * [Integrating with ParSeq](#integrating-with-parseq)
@@ -412,13 +412,13 @@ Recall [timeout](#using-timeouts) example:
 Resulting task has failed after 10ms, as represented by red circle, while the original GET task has been automatically cancelled with `EarlyFinishException`, which is represented by yellow color. See [tracing](#tracing) section for details describing generated diagrams.
 
 
-<a name="retries"></a>
+<a name="retrying"></a>
 ## [Retrying](#toc)
 
 Sometimes, especially when network calls are involved, tasks could fail for random reasons and in many cases simple retry would fix the problem. ParSeq Retry provides a flexible mechanism for configuring a retry behavior, allowing your application to be more resilient to intermittent failures.
 
-<a name="retries-examples"></a>
-### [Examples](#toc)
+<a name="retry-examples"></a>
+### [Retry Examples](#toc)
 
 The most simple example provides basic retry functionality:
 
@@ -450,7 +450,7 @@ Instead of using predefined ```RetryPolicy``` helpers it's possible to use a Ret
     .build();
 ```
 
-<a name="retries-error-classification"></a>
+<a name="error-classification"></a>
 ### [Error classification](#toc)
 
 Not every task failure is intermittent and should be retried. Retry policy can be configured to do error classification:
@@ -467,7 +467,7 @@ RetryPolicy retryPolicy = new RetryPolicyBuilder()
 Task<Integer> task = Task.withRetryPolicy(retryPolicy, () -> Task.value(Random.nextInt(10)));
 ```
 
-<a name="retries-termination-policies"></a>
+<a name="termination-policies"></a>
 ### [Termination policies](#toc)
 
 To configure the number of retry attempts there are a few termination policies available:
@@ -486,7 +486,7 @@ Other available termination policies include ```requireBoth```, ```requireEither
 
 NOTE: When building a retry policy, there should be always some termination policy specified, otherwise exception will be thrown.
 
-<a name="retries-backoff-policies"></a>
+<a name="backoff-policies"></a>
 ### [Backoff policies](#toc)
 
 Simple retry policy from the examples above would retry failed tasks immediately. Sometimes it's a good idea to have some delay between retry attempts. To implement some delay between retries, the number of milliseconds should be passed to the policy:
