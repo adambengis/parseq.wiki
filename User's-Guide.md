@@ -12,6 +12,11 @@
 * [Using Timeouts](#using-timeouts)
 * [Cancelling](#cancelling)
     * [Automatic Cancellation](#automatic-cancellation)
+* [Retrying](#retries)
+    * [Examples](#retries-examples)
+    * [Error classification](#retries-error-classification)
+    * [Termination policies](#retries-termination-policies)
+    * [Backoff policies](#retries-backoff-policies)
 * [Tracing](#tracing)
 * [Unit Testing](#unit-testing)
 * [Integrating with ParSeq](#integrating-with-parseq)
@@ -405,6 +410,105 @@ Recall [timeout](#using-timeouts) example:
 ![timeouts-1.png](images/timeouts-1.png)
 
 Resulting task has failed after 10ms, as represented by red circle, while the original GET task has been automatically cancelled with `EarlyFinishException`, which is represented by yellow color. See [tracing](#tracing) section for details describing generated diagrams.
+
+
+<a name="retries"></a>
+## [Retrying](#toc)
+
+Sometimes, especially when network calls are involved, tasks could fail for random reasons and in many cases simple retry would fix the problem. ParSeq Retry provides a flexible mechanism for configuring a retry behavior, allowing your application to be more resilient to intermittent failures.
+
+<a name="retries-examples"></a>
+### [Examples](#toc)
+
+The most simple example provides basic retry functionality:
+
+```java
+Task<String> task1 = Task.withRetryPolicy(RetryPolicy.attempts(3, 500), () -> Task.value("Hello, World!"));
+Task<String> task2 = Task.withRetryPolicy(RetryPolicy.duration(5000, 500), () -> Task.value("Hello, World!"));
+```
+
+It's possible for the task generator to take the current attempt number (zero-based): 
+
+```java
+Task<String> task =
+  Task.withRetryPolicy(RetryPolicy.attempts(3, 500), attempt -> Task.value("Current attempt: " + attempt));
+```
+
+It's also recommended to specify the operation name, so that it can be used for logging and naming of ParSeq tasks:
+
+```java
+Task<String> task =
+  Task.withRetryPolicy("sampleOperation", RetryPolicy.attempts(3, 500), () -> Task.value("Hello, World!"));
+```
+
+Instead of using predefined ```RetryPolicy``` helpers it's possible to use a RetryPolicyBuilder to create a custom retry policy:
+
+```java
+  RetryPolicy retryPolicy = new RetryPolicyBuilder()
+    .setTerminationPolicy(TerminationPolicy.limitAttempts(3))
+    .setBackoffPolicy(BackoffPolicy.exponential(10))
+    .build();
+```
+
+<a name="retries-error-classification"></a>
+### [Error classification](#toc)
+
+Not every task failure is intermittent and should be retried. Retry policy can be configured to do error classification:
+
+```java
+Function<Throwable, ErrorClassification> errorClassifier =
+  error -> error instanceof TimeoutException ? ErrorClassification.RECOVERABLE : ErrorClassification.UNRECOVERABLE;
+
+RetryPolicy retryPolicy = new RetryPolicyBuilder()
+    .setTerminationPolicy(TerminationPolicy.limitAttempts(3))
+    .setErrorClassifier(errorClassifier)
+    .build();
+
+Task<Integer> task = withRetryPolicy(retryPolicy, () -> Task.value(Random.nextInt(10)));
+```
+
+<a name="retries-termination-policies"></a>
+### [Termination policies](#toc)
+
+To configure the number of retry attempts there are a few termination policies available:
+
+```java
+RetryPolicy retryPolicy = new RetryPolicyBuilder()
+    .setTerminationPolicy(TerminationPolicy.limitDuration(1000))
+    .build();
+
+Task<String> task = withRetryPolicy(retryPolicy, () -> Task.value("Hello, World!"));
+```
+
+The ```limitDuration``` policy would limit the total duration of the task (including all retries) to the provided number of milliseconds. Be careful: if the task fails fast, that could mean a lot of retries!
+
+Other available termination policies include ```requireBoth```, ```requireEither```, ```alwaysTerminate``` and ```neverTerminate```. It is possible to configure your own by implementing ```TerminationPolicy``` interface.
+
+NOTE: When building a retry policy, there should be always some termination policy specified, otherwise exception will be thrown.
+
+<a name="retries-backoff-policies"></a>
+### [Backoff policies](#toc)
+
+Simple retry policy from the examples above would retry failed tasks immediately. Sometimes it's a good idea to have some delay between retry attempts. To implement some delay between retries, the number of milliseconds should be passed to the policy:
+
+```java
+Task<String> task = withRetryPolicy(RetryPolicy.attempts(3, 1000), () -> Task.value("Hello, World!"));
+```
+
+NOTE: Having non-zero backoff value specifies delay between completing previous attempt and scheduling new attempt. The counter starts after the task completes, not when it starts. For example, if your task takes exactly 500ms to complete and you have backoff time of 1000s then requests would come approximately every 1500ms.
+
+Simple constant backoff is not always the best approach and variable delays would produce higher success ratios. It's possible to configure backoff policies:
+
+```java
+RetryPolicy retryPolicy = new RetryPolicyBuilder()
+    .setTerminationPolicy(TerminationPolicy.limitAttempts(3))
+    .setBackoffPolicy(BackoffPolicy.constant(1000))
+    .build();
+
+Task<String> task = withRetryPolicy(retryPolicy, () -> Task.value("Hello, World!"));
+```
+
+There are several backoff policies available: ```constant```, ```linear```, ```exponential```, ```fibonacci```, ```randomized```, ```selected```. It's also possible to create your own by implementing ```BackoffPolicy``` interface.
 
 
 <a name="tracing"></a>
