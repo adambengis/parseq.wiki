@@ -353,7 +353,7 @@ In example above `length` task would fail with `java.lang.StringIndexOutOfBounds
 
 ![error-handling-1.png](images/error-handling-1.png)
 
-Often degraded behavior is a better choice than simply propagating an exception. If there exist a reasonable `fallback` value we can use `recover()` method to recover from a failure:
+Often degraded behavior is a better choice than simply propagating an exception. If there exists a reasonable `fallback` value we can use `recover()` method to recover from a failure:
 
 ```java
     Task<String> failing = Task.callable("hello", () -> {
