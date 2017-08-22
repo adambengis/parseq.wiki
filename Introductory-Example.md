@@ -21,7 +21,7 @@ In this code snippet we don't really get any benefit from ParSeq. Essentially we
 
 ```java
     final Task<String> google = HttpClient.get("http://www.google.com").task()
-        .map(response -> response.getResponseBody())
+        .map(Response::getResponseBody)
         .andThen(body -> System.out.println("Google Page: " + body));
 
     engine.run(google);
@@ -33,8 +33,7 @@ First, let's create a helper method that creates a task responsible for fetching
 
 ```java
     private Task<String> fetchBody(String url) {
-      return HttpClient.get(url).task()
-        .map("getBody", response -> response.getResponseBody());
+      return HttpClient.get(url).task().map(Response::getResponseBody);
     }
 ```
 
@@ -60,15 +59,15 @@ We can do various transforms on the data we retrieved. Here's a very simple tran
 
 ```java
     final Task<Integer> sumLengths =
-        Task.par(google.map("length", s -> s.length()),
-                 yahoo.map("length", s -> s.length()),
-                 bing.map("length", s -> s.length()))
+        Task.par(google.map(String::length),
+                 yahoo.map(String::length),
+                 bing.map(String::length))
              .map("sum", (g, y, b) -> g + y + b);
 ```
 
 The `sumLengths` task can be given to an engine for execution and its result value will be set to the sum of the length of the 3 fetched pages.
 
-Notice that we added descriptions to tasks. e.g. `map("sum", (g, y, b) -> g + y + b)`. Using ParSeq's [[trace visualization tools|Tracing]] we can visualize execution of the plan.
+Notice that we can add descriptions to tasks. e.g. `map("sum", (g, y, b) -> g + y + b)`. Using ParSeq's [[trace visualization tools|Tracing]] we can visualize execution of the plan.
 Waterfall graph shows tasks execution in time (notice how all GET requests are executed in parallel):
 
 ![sum-lengths-waterfall-example.png](images/sum-lengths-waterfall-example.png)
