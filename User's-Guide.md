@@ -5,7 +5,7 @@
     * [A Note about Rejection Policies](#note-about-rejection-policies)
 * [Creating and Running Tasks](#creating-and-running-tasks)
     * [Transforming Tasks](#transforming-tasks)
-    * [Composing Tasks](#composiing-tasks)
+    * [Composing Tasks](#composing-tasks)
         * [Parallel Composition](#parallel-composition)
         * [Sequential Composition](#sequential-composition)
 * [Handling Errors](#handling-errors)
@@ -87,9 +87,9 @@ Instead we recommend using standard strategies for managing overload: back-press
 <a name="creating-and-running-tasks"></a>
 ## [Creating and Running Tasks](#toc)
 
-Initially tasks are created by [integrating existing libraries with ParSeq](#integrating-with-parseq). If task involves non-blocking computation, it can be created using `Task.action()` or `Task.callable()`. We also provide `Task.value()` and `Task.failure()` for most trivial cases. New tasks are created by [transforming](#transforming-tasks) and [composing](#composiing-tasks) existing tasks.
+Initially tasks are created by [integrating existing libraries with ParSeq](#integrating-with-parseq). If task involves non-blocking computation, it can be created using `Task.action()` or `Task.callable()`. We also provide `Task.value()` and `Task.failure()` for most trivial cases. New tasks are created by [transforming](#transforming-tasks) and [composing](#composing-tasks) existing tasks.
 
-Few words about ParSeq API: most of the methods that create new tasks have version that accept task decription. We recommend to give short, clear description to every task. It provides great value when it comes to debugging and troubleshooting using ParSeq's [tracing](#tracing) mechanisms.
+Few words about ParSeq API: most of the methods that create new tasks have version that accept task description. We recommend to give short, clear description to every task. It provides great value when it comes to debugging and troubleshooting using ParSeq's [tracing](#tracing) mechanisms.
 
 Almost every method on ParSeq `Task` interface creates a new instance of a `Task` that may refer to the task used to create it e.g. it might depend on its result and cause it to run when executed by an engine.
 
@@ -172,7 +172,7 @@ Finally, `transform()` method combines `toTry()` with `map()`:
 
 In the example above `contents` task always completes successfully returning contents of google page wrapped with `Optional` or `Optional.empty()` if HTTP GET request failed.
 
-<a name="composiing-tasks"></a>
+<a name="composing-tasks"></a>
 ### [Composing Tasks](#toc)
 
 Many tasks are composed of other tasks that are run sequentially or in parallel.
@@ -519,7 +519,7 @@ See [[Tracing]] for details about ParSeq's tracing and visualization features.
 <a name="unit-testing"></a>
 ## [Unit Testing](#toc)
 
-ParSeq comes with a `test` classified artifact that contains [BaseEngineTest](https://github.com/linkedin/parseq/blob/master/src-test/com/linkedin/parseq/BaseEngineTest.java) which can be used as a base class for ParSeq-related tests. It will automatically create and shut down engine for every test case and provides many usefult methods for running and tracing tasks.
+ParSeq comes with a `test` classified artifact that contains [BaseEngineTest](https://github.com/linkedin/parseq/blob/master/src-test/com/linkedin/parseq/BaseEngineTest.java) which can be used as a base class for ParSeq related tests. It will automatically create and shut down engine for every test case and provides many useful methods for running and tracing tasks.
 
 To use it add the following dependency:
 
@@ -536,7 +536,7 @@ To use it add the following dependency:
 <a name="integrating-with-parseq"></a>
 ## [Integrating with ParSeq](#toc)
 
-This section descfribes how to integrate existing asynchronous libraries with ParSeq. We provided two examples that might be useful as further guides:
+This section describes how to integrate existing asynchronous libraries with ParSeq. We provided two examples that might be useful as further guides:
 * [parseq-http-client](https://github.com/linkedin/parseq/tree/functional/contrib/parseq-http-client) integrates [async http client](https://github.com/AsyncHttpClient/async-http-client) and provides tasks for making asynchronous HTTP requests
 * [parseq-exec](https://github.com/linkedin/parseq/tree/contrib/parseq-exec) integrates [Java's Process API](https://docs.oracle.com/javase/8/docs/api/java/lang/Process.html) and provides tasks for asynchronous running native processes
 
