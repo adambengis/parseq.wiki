@@ -834,7 +834,7 @@ This section describes how to integrate existing asynchronous libraries with Par
 <a name="integrating-anyc-API"></a>
 ### [Integrating Asynchronous API](#toc)
 
-We will use `Task.async()` method to create a task instance that will be completed asynchronously. It accepts either `Callable` or a `Function1` that returns an instance of a `Promise`. When returned task is executed it will call provided callable or a function and will propagate returned promise completion to itself. It means that task will complete when the promise completes. The following example shows how [async http client](https://github.com/AsyncHttpClient/async-http-client) can be integrated with ParSeq, for full source see [WrappedRequestBuilder](https://github.com/linkedin/parseq/blob/contrib/parseq-http-client/src/main/java/com/linkedin/parseq/httpclient/WrappedRequestBuilder.java):
+We will use `Task.async()` method to create a task instance that will be completed asynchronously. It accepts either `Callable` or a `Function1` that returns an instance of a `Promise`. When returned task is executed it will call provided callable or a function and will propagate returned promise completion to itself. It means that task will complete when the promise completes. The following example shows how [async http client](https://github.com/AsyncHttpClient/async-http-client) can be integrated with ParSeq, for full source see [WrappedRequestBuilder](https://github.com/linkedin/parseq/blob/master/contrib/parseq-http-client/src/main/java/com/linkedin/parseq/httpclient/WrappedRequestBuilder.java):
 
 ```java
   public Task<Response> task(final String desc) {
