@@ -22,7 +22,7 @@ See [CHANGELOG](https://github.com/linkedin/parseq/blob/master/CHANGELOG.md) for
 
 ## Latest Javadoc
 
-* [[parseq|http://linkedin.github.com/parseq/javadoc/latest/]]
+* [[parseq|http://javadoc.io/doc/com.linkedin.parseq/parseq]]
 * [[parseq-batching|http://javadoc.io/doc/com.linkedin.parseq/parseq-batching]]
 * [[parseq-benchmark|http://javadoc.io/doc/com.linkedin.parseq/parseq-benchmark]]
 * [[parseq-exec|http://javadoc.io/doc/com.linkedin.parseq/parseq-exec]]
