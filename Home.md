@@ -15,7 +15,7 @@ See [CHANGELOG](https://github.com/linkedin/parseq/blob/master/CHANGELOG.md) for
 
 ## Resources
 
-* [[Getting ParSeq]]
+* [[Developer's Guide]]
 * [[Introductory Example]]
 * [[User's Guide]]
 * [[Mailing List|https://groups.google.com/forum/#!forum/parseq-framework]]
