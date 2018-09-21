@@ -7,9 +7,11 @@ Lastly, if you want the very latest code or want to make changes to ParSeq, you 
 # Dependency Management Integration
 
 ParSeq releases are hosted on the [Maven Central Repository][maven-central]. We provide steps for integration with two common dependency management tools in the following subsections.
+
 <a name="gradle"></a>
 ## Gradle Integration
 To integrate with an Gradle project, add the snippet below to your `build.gradle` file. Change the version value to the release you intend to consume.
+```
 dependencies {
    compile group: 'com.linkedin.parseq', name: 'parseq', version:'3.0.0'
 }
