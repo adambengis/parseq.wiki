@@ -76,7 +76,7 @@ This will produce an output that has the following basic structure:
 
 ParSeq has some tools for inspecting a trace. 
 
-To use the tools, navigate to [`contrib/parseq-tracevis-server`](https://github.com/linkedin/parseq/tree/master/contrib/parseq-tracevis-server) in the source tree and follow the instructions in the [README](https://github.com/linkedin/parseq/blob/master/contrib/parseq-tracevis-server/README.md).
+To use the tools, navigate to [`subprojects/parseq-tracevis-server`](https://github.com/linkedin/parseq/tree/master/subprojects/parseq-tracevis-server) in the source tree and follow the instructions in the [README](https://github.com/linkedin/parseq/blob/master/subprojects/parseq-tracevis-server/README.md).
 
 Once you have the trace visualization server up, copy the JSON trace into the "Insert JSON trace here" box. If you just want to try out the viewer, you can copy JSON trace below (which is also used to generate the visualization examples further down in this document).
 
