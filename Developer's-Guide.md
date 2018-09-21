@@ -88,7 +88,7 @@ cd parseq
 ```
 
 ## Edit CHANGELOG
-The CHANGELOG file in the root git directory needs to be manually maintained. It contains a list a versions with changes in each version. Unlike many other MPs, not every commit will have a new version published. 
+The CHANGELOG file in the root git directory needs to be manually maintained. It contains a list a versions with changes in each version. Unlike many other projects, not every commit will have a new version published. 
 
 Remember, the top version is always the next version to be released. In the following example, version 2.9.9 hasn't been released yet. 
 ```
