@@ -24,7 +24,7 @@ engine.run(task);
 final Trace trace = task.getTrace();
 ```
 
-The Trace object includes information about the task such as its name, when it was started and completed, it may include its value (see `setTraceValueSerializer()` method) and references to tasks that are related to the task. See the [Trace javadoc](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/trace/Trace.html) for details.
+The Trace object includes information about the task such as its name, when it was started and completed, it may include its value (see `setTraceValueSerializer()` method) and references to tasks that are related to the task. See the [Trace javadoc](https://static.javadoc.io/com.linkedin.parseq/parseq/2.6.36/com/linkedin/parseq/trace/Trace.html) for details.
 
 <a id="saving-trace"></a>
 ## [Saving the Trace as JSON](#toc)
