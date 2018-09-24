@@ -812,7 +812,12 @@ Monitored ParSeq threads after thread dump:
 
 ParSeq comes with a `test` classified artifact that contains [BaseEngineTest](https://github.com/linkedin/parseq/blob/master/src-test/com/linkedin/parseq/BaseEngineTest.java) which can be used as a base class for ParSeq related tests. It will automatically create and shut down engine for every test case and provides many useful methods for running and tracing tasks.
 
-To use it add the following dependency:
+To use it add the following dependency in build.gradle
+``` 
+testCompile group: 'com.linkedin.parseq', name: 'parseq', version:'3.0.0', classifier:'test'
+```
+
+Or in Maven pom.xml:
 
 ```xml
         <dependency>
