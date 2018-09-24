@@ -36,14 +36,14 @@ See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your pro
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
-A **[Task](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
+A **[Task](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
 
-An **[Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html)** is used to run tasks. Normally application has one instance of Engine.
+An **[Engine](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Engine.html)** is used to run tasks. Normally application has one instance of Engine.
 
 <a name="creating-an-engine"></a>
 ## [Creating an Engine](#toc)
 
-The [Engine](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/Engine.html) is used to run tasks in the ParSeq framework. To construct an instance, use:
+The [Engine](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Engine.html) is used to run tasks in the ParSeq framework. To construct an instance, use:
 
 ```java
     import com.linkedin.parseq.Engine;
@@ -139,7 +139,7 @@ Similarly, if we need to consume potential failure of a task we can use `onFailu
 
 ![transforming-tasks-3.png](images/transforming-tasks-3.png)
 
-Sometimes it is useful to treat potential failure of a task more explicitly. `toTry()` method that transforms `Task<T>` into `Task<Try<T>>` where [Try](http://linkedin.github.com/parseq/javadoc/latest/com/linkedin/parseq/function.Try.html) type explicitly represents possibility of task failure:
+Sometimes it is useful to treat potential failure of a task more explicitly. `toTry()` method that transforms `Task<T>` into `Task<Try<T>>` where [Try](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/function/Try.html) type explicitly represents possibility of task failure:
 ```java
     Task<Try<String>> contentType = 
         head.map("toContentType", response -> response.getContentType()).toTry();
