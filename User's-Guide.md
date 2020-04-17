@@ -834,7 +834,7 @@ Or in Maven pom.xml:
 
 This section describes how to integrate existing asynchronous libraries with ParSeq. We provided two examples that might be useful as further guides:
 * [parseq-http-client](https://github.com/linkedin/parseq/tree/functional/contrib/parseq-http-client) integrates [async http client](https://github.com/AsyncHttpClient/async-http-client) and provides tasks for making asynchronous HTTP requests
-* [parseq-exec](https://github.com/linkedin/parseq/tree/contrib/parseq-exec) integrates [Java's Process API](https://docs.oracle.com/javase/8/docs/api/java/lang/Process.html) and provides tasks for asynchronous running native processes
+* [parseq-exec](https://github.com/linkedin/parseq/tree/functional/contrib/parseq-exec) integrates [Java's Process API](https://docs.oracle.com/javase/8/docs/api/java/lang/Process.html) and provides tasks for asynchronous running native processes
 
 <a name="integrating-anyc-API"></a>
 ### [Integrating Asynchronous API](#toc)
