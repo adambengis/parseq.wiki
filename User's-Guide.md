@@ -239,7 +239,7 @@ In the example above `shipProduct` task will run even if `processPayment` task f
 
 In many situations second task directly depends on a result of first task. Let's discuss this on the following example. Suppose we would like to get information about the first image from a given web page. We will write a task that will fetch a web page contents, find first reference to an image in it, fetch that image and return short description of it. We will have two asynchronous tasks: fetching page contents and fetching first image. Obviously second task depends on an actual result of the first task.
 
-*** Please note there are two andThen() methods. One takes task which is same as the example above. Another one takes Consumer, this andThen() method will not be triggered, if first task is failed.
+ **Please note** there are two `andThen()` methods. They have **different behaviors**. One takes Task as a parameter which is the same as the example above. Another one takes Consumer as a parameter, if first task fails then consumer will **not** be called and failure will be propagated to task returned by this method. 
 
 Let's decompose this problem into smaller pieces. First we'll need tasks to fetch data given a URL. We need a version that treats contents as a `String` to fetch web page contents and one that treats contents as a binary data - for the image:
 
