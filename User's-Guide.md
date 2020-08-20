@@ -26,17 +26,12 @@
 
 ---
 
-<a name="getting-parseq"></a>
-## [Getting ParSeq](#toc)
-
-See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your project or to get the latest ParSeq binaries.
-
 <a name="key-concepts"></a>
 ## [Key Concepts](#toc)
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
-A **[Task](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system that can be executed - In this regard, it is similar to a Java Callable, which needs to called to execute, but the difference is that Task's result can be set asynchronously, meaning not synchronized on a particular order. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
+A **[Task](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system that can be executed - In this regard, it is similar to a Java Callable, which is also code that needs to be called to execute, but the difference is that Task's result can be set asynchronously, meaning not synchronized on a particular timing. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
 
 An **[Engine](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Engine.html)** is used to run tasks. Normally application has one instance of Engine.
 
@@ -111,13 +106,13 @@ Tasks are lazy. They are descriptions of computations that will happen when task
 ```java
     engine.run(task);
 ```
-There are other API that creates transforming task or creates composition tasks.
+Examples of other APIs that creates transforming task or creates composition tasks.
 
 | Category |  Note |
 | -------- | ----------- |
 | Transformation: .map() .transform() .flatMap() | Create another task to transform value of previous task.
-| Composition(Sequential): .andThen()  Tasks.seq() | The successor task begins after predecessor task finish
-| Composition(Parallel) : Task.par() | Tasks will begin in parallel. Please note this is not tasks running in parallel. Tasks run by Task.par() are essentially concurrent tasks.
+| Composition Sequential: .andThen()  Tasks.seq() | The successor task begins after predecessor task finish
+| Composition Parallel: Task.par() | Tasks will begin in parallel. Please note this is not tasks running in parallel. Tasks run by Task.par() are essentially concurrent tasks.
 
 <a name="transforming-tasks"></a>
 ### [Transforming Tasks](#toc)
@@ -427,9 +422,16 @@ ParSeq supports tasks cancellation. Cancelling a task means that result of that 
 
 Usually the main goal of a task is to calculate a value. You can think of a task as an asynchronous function and once the value has been calculated there is no point in running the same task again. Thus, ParSeq will run any task only once. Engine will recognize task that has been completed (or even started) and will not run it again.
 
-It is possible for the value of a task to be known before it finishes its execution or even before it starts. One of such cases occurs when we specify timeout for a task. After the specified time duration, the task will be marked as failed by `timeoutTimer` even though the task execution might still be running. In such cases ParSeq will automatically cancel the original task with `EarlyFinishException` and all its dependent tasks due to failure propagation.
+It is possible for the value of a task to be known before it finishes its execution or even before it starts. One of such cases occurs when we specify timeout for a task. After the specified time duration, the task will be marked as failed by `timeoutTimer` even though the task execution might still be running. In such cases ParSeq will automatically cancel the original task with `EarlyFinishException` and all its dependent tasks due to failure propagation, and current task will fail with TimeoutException
 
-Recall [timeout](#using-timeouts) example:
+To illustrate using an example:
+```java
+Task<Response> fetchContent = HttpClient.get("http://google.com").task();
+final Task<Response> fetchWithTimeout = fetchContent.withTimeout(10, TimeUnit.MILLISECONDS);
+```
+When the timeout happens, `fetchWithTimeout` task will fail with `TimeoutException`, and the original `fetchContent` task will be cancelled (fail with `EarlyFinishException`), note this does not mean `fetchWithTimeout` is cancelled. `fetchWithTimeout` can be handled using failure handling methods.
+
+Trace visualization [timeout](#using-timeouts) example:
 
 ![timeouts-1.png](images/timeouts-1.png)
 
