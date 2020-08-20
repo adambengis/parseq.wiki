@@ -36,7 +36,7 @@ See [[Getting ParSeq]] for instructions on how to integrate ParSeq with your pro
 
 Before getting into the details of using ParSeq it is worth describing a few terms that will be used frequently.
 
-A **[Task](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system - it is similar to a Java Callable, but its result can be set asynchronously. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
+A **[Task](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Task.html)** is a basic unit of work in the ParSeq system that can be executed - In this regard, it is similar to a Java Callable, which needs to called to execute, but the difference is that Task's result can be set asynchronously, meaning not synchronized on a particular order. Tasks can be executed by an Engine (see below). They are not executed by the user directly. Task implements a **[Promise](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/promise/Promise.html)** which is like a fully asynchronous Java Future. Tasks can be transformed and composed to produce desired results. A  **Plan** is collection of tasks executed as a consequence of running a root task.
 
 An **[Engine](https://static.javadoc.io/com.linkedin.parseq/parseq/3.0.1/com/linkedin/parseq/Engine.html)** is used to run tasks. Normally application has one instance of Engine.
 
@@ -88,17 +88,36 @@ Instead we recommend using standard strategies for managing overload: back-press
 <a name="creating-and-running-tasks"></a>
 ## [Creating and Running Tasks](#toc)
 
-Initially tasks are created by [integrating existing libraries with ParSeq](#integrating-with-parseq). If task involves non-blocking computation, it can be created using `Task.action()` or `Task.callable()`. We also provide `Task.value()` and `Task.failure()` for most trivial cases. New tasks are created by [transforming](#transforming-tasks) and [composing](#composing-tasks) existing tasks.
+Initially tasks are created by [integrating existing libraries with ParSeq](#integrating-with-parseq). If task involves non-blocking computation, it can be created using `Task.action()` or `Task.callable()`. We also provide `Task.value()` and `Task.failure()` for most trivial cases. 
+
+The Task interface contains multiple methods to create a task. Not all of them are exposed for external use and below are the ones that provided to the users.
+| Method | When to use |
+| -------- | ----------- |
+| Task.value()| Create a Task which will be resolved using given value ; This is the method to use for wrapping a value.
+| Task.failure()|Create a Task which will fail with given exception ; This is the method to use for wrapping an exception.
+| Task.callable() | Wrap callable code into a Task; This is the method to use to wrap callable which returning a value into Task. Note this method should not be used for blocking execution that need to run for a long time. Task created by this method will block ParSeq engine to pick up other tasks in same plan, before this blocking code finish.|
+| Task.action() | Similar to Task.Callable(), but is for callable that does not return a value, for example, code that run as side-effect
+| Task.blocking() | Wrap blocking code logic into a Task; The method to use to wrap callable into Task, but will run the callable in another executor service, it uses more resource than Task.callable(), but it will not block other tasks in the current plan to be picked up.
+| Task.async(Callable\<Promise\>) | To pass in a callable which return a Promise. This method is useful when for example integrating other async library with ParSeq |
+
+New tasks will also be created by [transforming](#transforming-tasks) and [composing](#composing-tasks) existing tasks.
 
 Few words about ParSeq API: most of the methods that create new tasks have version that accept task description. We recommend to give short, clear description to every task. It provides great value when it comes to debugging and troubleshooting using ParSeq's [tracing](#tracing) mechanisms.
 
-Almost every method on ParSeq `Task` interface creates a new instance of a `Task` that may refer to the task used to create it e.g. it might depend on its result and cause it to run when executed by an engine.
+Almost every method on ParSeq `Task` interface creates a new instance of a `Task` that may refer to the task used to create it e.g. sub-task might depend on original task's result and cause the sub-task to run when executed by an engine.
 
 Tasks are lazy. They are descriptions of computations that will happen when task is executed by engine. Once you've created a task, you can run it by submitting it to the engine:
 
 ```java
     engine.run(task);
 ```
+There are other API that creates transforming task or creates composition tasks.
+
+| Category |  Note |
+| -------- | ----------- |
+| Transformation: .map() .transform() .flatMap() | Create another task to transform value of previous task.
+| Composition(Sequential): .andThen()  Tasks.seq() | The successor task begins after predecessor task finish
+| Composition(Parallel) : Task.par() | Tasks will begin in parallel. Please note this is not tasks running in parallel. Tasks run by Task.par() are essentially concurrent tasks.
 
 <a name="transforming-tasks"></a>
 ### [Transforming Tasks](#toc)
@@ -240,6 +259,8 @@ In the example above `shipProduct` task will run even if `processPayment` task f
 In many situations second task directly depends on a result of first task. Let's discuss this on the following example. Suppose we would like to get information about the first image from a given web page. We will write a task that will fetch a web page contents, find first reference to an image in it, fetch that image and return short description of it. We will have two asynchronous tasks: fetching page contents and fetching first image. Obviously second task depends on an actual result of the first task.
 
  **Please note** there are two `andThen()` methods. They have **different behaviors**. One takes Task as a parameter which is the same as the example above. Another one takes Consumer as a parameter, if first task fails then consumer will **not** be called and failure will be propagated to task returned by this method. 
+
+**A comprehensive example**
 
 Let's decompose this problem into smaller pieces. First we'll need tasks to fetch data given a URL. We need a version that treats contents as a `String` to fetch web page contents and one that treats contents as a binary data - for the image:
 
