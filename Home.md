@@ -1,6 +1,18 @@
 ParSeq is a framework that makes it easier to write asynchronous code in Java.
 
-Some of the key benefits of ParSeq include:
+1. The framework provides sets of APIs that gracefully handle async code. The Promise interface makes chaining async code blocks easier and prevents callback hell; The functional programming interface encourages isolation of code logic from the code execution, so that the programmers can focused on input, output and code functionality.
+1. The framework has an engine to run codes as a task so that the code execution is traceable. ParSeq trace and Traceviz provides great value to inspect the lifecycle of tasks and their timing of executions.
+1. For async operations, ParSeq engines provides a serial execution model so that out-of-order execution of tasks are indeed sequential and can be thread-safe. Concurrency achieved by ParSeq engine is resource efficient. This execution model would also make programmers' life easier by reducing race condition.
+1. Rich APIs are provided to manage lifecycle events and exception handling of tasks.
+
+ParSeq best suits these use-cases:
+
+* Code uses operations that do not need to be synchronized (for example, out-of-order async operations, such as I/O).
+* Programmers want to utilize the callbacks or method chaining in programming paradigm.
+* Tasks are I/O intensive and would benefit from large number of concurrency.
+* Need a finer granularity of concurrency than multi-threading and need the framework to manage the concurrency.
+
+In detail, some of the key benefits of ParSeq are listed:
 
 * [[Parallelization of asynchronous operations (such as IO)|User's Guide#parallel-composition]]
 * [[Serialized execution for non-blocking computation|User's Guide#transforming-tasks]]
