@@ -1,5 +1,3 @@
-# ParSeq Execution Model Introduction
-
 ParSeq is a library for creating and executing async code in Java. It can be integrated in other frameworks as the asynchronous task engine due to its extensibility and simple APIs. It has been widely used inside Linkedin.
 
 The Task interface contains multiple methods to create a task. Not all of them are exposed for external use and here the ones that provided to the users.
