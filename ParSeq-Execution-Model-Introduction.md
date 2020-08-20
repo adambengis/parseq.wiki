@@ -50,23 +50,23 @@ In conclusion, asynchronous code works in par or better than synchronous code re
 - provide good interfaces or API to keep code clean and natural 
 - make programmers write concurrent code easier by providing abstraction of no parallelism - serial execution. 
 
-ParSeq users can leverage the asynchronous programming through following API to convert code into [ParSeq Task](https://javadoc.io/doc/com.linkedin.parseq/parseq/latest/com/linkedin/parseq/Task.html) to run it asynchronously: 
+ParSeq users can leverage the asynchronous programming through following APIs to convert code into [ParSeq Task](https://javadoc.io/doc/com.linkedin.parseq/parseq/latest/com/linkedin/parseq/Task.html) to run it asynchronously: 
 - Submit trunks of synchronous code and the library will wrap the code into a Task. The Task extends an [Promise](https://javadoc.io/doc/com.linkedin.parseq/parseq/latest/com/linkedin/parseq/promise/Promise.html) interface, and by doing so. ParSeq can schedule the code asynchronously in its engine. The API to be used are Task.value(), Task.async(), Task.action(), Task.callable(), Task.blocking(), etc.
 - One can also provide a callback function and uses the functional programming interface to composite with tasks defined elsewhere. The API to be used are .andThen(), .transform(), .map() .recover(), .withSideEffect(), etc.
 - Some tasks such as HTTP requests, are so common that ParSeq provides [modules](https://github.com/linkedin/parseq/wiki/User's-Guide#integrating-with-parseq) that integrate the clients with task API.
 
 ## How does ParSeq Engine executes async tasks
 
-Once the user coded their logic using ParSeq Task and ran with Engine. This asks the engine to generate a Plan to run. Internally, after tasks are passed to ParSeq Engine, the Engine generates a Context and initializes a Plan as part of Context. The engine then runs the Task with Context. The Context manages the lifecycle effect of Task such as cancellation, side-effect, and "runAfter". The actual execution of the task was carried out by the SerialExecutor in the Plan.
+Once the user coded their logic using ParSeq Task and ran with Engine, this asks the engine to generate a Plan to run. Internally, after tasks are passed to ParSeq Engine, the Engine generates a Context and initializes a Plan as part of Context. The engine then runs the Task with Context. The Context manages the lifecycle effect of Task such as cancellation, side-effect, and "runAfter" order relationship between tasks. The actual execution of the task is carried out by the SerialExecutor in the Plan.
 
 ![executor_diagram](images/executor_diagram.png)
 
 ### Run tasks using single plan
 
 #### Task execution
-As mentioned earlier in the doc, ParSeq works best for I/O intensive tasks. When running these tasks in the engine, it takes a relatively long time for the promise to complete due to the waiting for I/O and ParSeq doesn't wait for the Promise to complete before running another Task. Therefore the time for waiting I/O is utilized and not wasted. To illustrate this point, let's consider two examples. 
+As mentioned earlier in the doc, ParSeq works best for I/O intensive tasks. When running these tasks in the engine, it takes a relatively long time for the promise to complete due to the waiting for I/O and ParSeq doesn't wait for the Promise to complete before running another Task. Therefore the time for waiting I/O is utilized and not wasted. The following example can help illustrate this point:
 
-First example is to run CPU intensive blocking code and starts the tasks concurrently using Task.par():
+The example is to run CPU intensive blocking code and starts the tasks concurrently using `Task.par()`:
 ```java
 Task.par(
 	Task.callable("1000th prime", () -> nthPrime(1000)),
@@ -74,11 +74,11 @@ Task.par(
 	Task.callable("1000th prime", () -> nthPrime(1000))
 );
 ```
-As can be seen from the trace below, though the tasks are launched in parallel and run in concurrent, because the code is blocking from the engine picking up another task, the three tasks created by `Task.callable` actually execute one after another, which defeated the purpose of `Task.par()`. There is no chance for optimization here because they are all CPU intensive and interleaving the execution of them does not bring any benefits.
+As can be seen from the trace below, though the tasks are launched in parallel and run in concurrent, because the code is blocking the engine picking up another task, the three tasks created by `Task.callable` actually execute one after another, which defeated the purpose of `Task.par()`. There is no chance for optimization here because they are all CPU intensive and interleaving the execution of them does not bring any benefits. The ParSeq engine will work with this blocking task as basic unit of execution.
 
 ![task_exeuction_1](images/task_execution_1.png)
 
-On the other hand, for I/O task, most of the time spent on waiting I/O to complete, so for I/O tasks launched by `Task.par()`
+On the other hand, for I/O task, most of the time spent on waiting I/O to complete, so for I/O tasks launched by `Task.par()`, after the Task starts, and I/O completes, the result needs to be propagated back to be set to the Promise. The trace visualization shows how the time is spent on completing task, which can tell most of the time was spent on waiting the Promise to complete.
 ```java
 Task<String> fetchGoogle = fetchBody("http://www.google.com");
 Task<String> fetchBing = fetchBody("http://www.bing.com");
@@ -136,7 +136,7 @@ The above example created 4 tasks, when they are run internally by an engine, th
 ![task_exeuction_3](images/task_execution_3.png)
 
 #### Effect of choosing a different queue
-During initialization of Engine, the TaskQueueFactory attribute can be chosen between default which implies a LIFOPriorityQueue verssus a FIFOPriorityQueue. This does not necessarily impact your execution because the Tasks are asynchronous in nature. However if your task is synchronous and blocking, then you might see the impact of order of execution.
+During initialization of Engine, the TaskQueueFactory attribute can be chosen between default which implies a LIFOPriorityQueue versus a FIFOPriorityQueue. This does not necessarily impact your execution because the Tasks are asynchronous in nature. However if your task is synchronous and blocking, then you might see the impact of order of execution.
 Everytime when one task creates a child task, it will add to the Queue in SerialExecutor so the ExecutorLoop can run it later. In the default implementation, the LIFOPriorityQueue is used. The rationale behind using a LIFO queue is to leverage temporal and spatial locality of parent task and its child task.
 
 
