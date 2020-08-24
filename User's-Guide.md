@@ -110,9 +110,9 @@ Examples of other APIs that creates transforming task or creates composition tas
 
 | Category |  Note |
 | -------- | ----------- |
-| Transformation: .map() .transform() .flatMap() | Create another task to transform value of previous task.
-| Composition Sequential: .andThen()  Tasks.seq() | The successor task begins after predecessor task finish
-| Composition Parallel: Task.par() | Tasks will begin in parallel. Please note this is not tasks running in parallel. Tasks run by Task.par() are essentially concurrent tasks.
+| Transformation: e.g. .map() .transform() .flatMap() | Create another task to transform value of previous task.
+| Composition Sequential: e.g. .andThen()  Tasks.seq() | The successor task begins after predecessor task finish
+| Composition Parallel: e.g. Task.par() | Tasks will begin in parallel. Please note this is not tasks running in parallel. Tasks run by Task.par() are essentially concurrent tasks.
 
 <a name="transforming-tasks"></a>
 ### [Transforming Tasks](#toc)
@@ -253,7 +253,7 @@ In the example above `shipProduct` task will run even if `processPayment` task f
 
 In many situations second task directly depends on a result of first task. Let's discuss this on the following example. Suppose we would like to get information about the first image from a given web page. We will write a task that will fetch a web page contents, find first reference to an image in it, fetch that image and return short description of it. We will have two asynchronous tasks: fetching page contents and fetching first image. Obviously second task depends on an actual result of the first task.
 
- **Please note** there are two `andThen()` methods. They have **different behaviors**. One takes Task as a parameter which is the same as the example above. Another one takes Consumer as a parameter, if first task fails then consumer will **not** be called and failure will be propagated to task returned by this method. 
+ **Please note** there are two `andThen()` methods. They have **different behaviors**. [One takes Task as a parameter](https://javadoc.io/static/com.linkedin.parseq/parseq/4.0.1/com/linkedin/parseq/Task.html#andThen-java.lang.String-com.linkedin.parseq.Task-) which is the same as the example above. Another one [takes Consumer as a parameter](https://javadoc.io/static/com.linkedin.parseq/parseq/4.0.1/com/linkedin/parseq/Task.html#andThen-com.linkedin.parseq.function.Consumer1-), and has been explained in the "Transforming Tasks" section, that if first task fails then consumer will **not** be called and failure will be propagated to task returned by this method. 
 
 **A comprehensive example**
 
