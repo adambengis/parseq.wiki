@@ -901,3 +901,22 @@ In order to integrate blocking API with ParSeq we can use `Task.blocking()` meth
 At runtime ParSeq will submit a blocking callable to provided executor and will complete the task with its result once it has completed.
 
 Managing executors used for blocking calls it outside of ParSeq responsibilities and is use case specific but we recommend to always limit number of threads used by executor, limit size of work queue and specify Rejection Policy other than `CallerRunsPolicy`.
+
+### [Integrating CompletionStage](#toc)
+ParSeq has an interface for integrating [CompletionStage](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/CompletionStage.html)/[CompletableFuture](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/CompletableFuture.html) from Java's concurrent library. This made integrating Java native async API with ParSeq easier. User can [create a Task](https://javadoc.io/static/com.linkedin.parseq/parseq/4.0.1/com/linkedin/parseq/Task.html#fromCompletionStage-java.lang.String-java.util.concurrent.Callable-) using a Callable returning a CompletionStage, this will set the value of task using value returned from the CompletionStage. 
+```java
+    Task<String> task = Task.fromCompletionStage(() ->{
+      CompletableFuture<String> completableFuture
+          = CompletableFuture.supplyAsync(<your-code>);
+      return completableFuture;
+    });
+```
+User can also [convert a Task to a CompletionStage](https://javadoc.io/static/com.linkedin.parseq/parseq/4.0.1/com/linkedin/parseq/promise/Promise.html#toCompletionStage--).
+```java
+    Task<String> task = Task.fromCompletionStage(() ->{
+      CompletableFuture<String> completableFuture
+          = CompletableFuture.supplyAsync(() -> result);
+      return completableFuture;
+    });
+    CompletionStage<String> future = task.toCompletionStage();
+```
