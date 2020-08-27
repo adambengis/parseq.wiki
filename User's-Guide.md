@@ -23,6 +23,7 @@
 * [Integrating with ParSeq](#integrating-with-parseq)
     * [Integrating Asynchronous API](#integrating-anyc-API)
     * [Integrating Blocking API](#integrating-blocking-API)
+    * [Integrating Completion Stage](#integrating-completion-stage)
 
 ---
 
@@ -91,8 +92,8 @@ The Task interface contains multiple methods to create a task. Not all of them a
 | Task.value()| Create a Task which will be resolved using given value ; This is the method to use for wrapping a value.
 | Task.failure()|Create a Task which will fail with given exception ; This is the method to use for wrapping an exception.
 | Task.callable() | Wrap callable code into a Task; This is the method to use to wrap callable which returning a value into Task. Note this method should not be used for blocking execution that need to run for a long time. Task created by this method will block ParSeq engine to pick up other tasks in same plan, before this blocking code finish.|
-| Task.action() | Similar to Task.Callable(), but is for callable that does not return a value, for example, code that run as side-effect
-| Task.blocking() | Wrap blocking code logic into a Task; The method to use to wrap callable into Task, but will run the callable in another executor service, it uses more resource than Task.callable(), but it will not block other tasks in the current plan to be picked up.
+| Task.action() | Similar to Task.Callable(), but is for callable that does not return a value, for example, for code that run as side-effect
+| Task.blocking() | Wrap blocking code logic into a Task; This is the method to use to wrap callable into Task, but the callable will be running in another executor service. It uses more resource overhead than Task.callable(), but it will not block other tasks in the current plan to be picked up. Users are recommended to use this method to run blocking code that will run for a long time.
 | Task.async(Callable\<Promise\>) | To pass in a callable which return a Promise. This method is useful when for example integrating other async library with ParSeq |
 
 New tasks will also be created by [transforming](#transforming-tasks) and [composing](#composing-tasks) existing tasks.
@@ -902,6 +903,7 @@ At runtime ParSeq will submit a blocking callable to provided executor and will 
 
 Managing executors used for blocking calls it outside of ParSeq responsibilities and is use case specific but we recommend to always limit number of threads used by executor, limit size of work queue and specify Rejection Policy other than `CallerRunsPolicy`.
 
+<a name="integrating-completion-stage"></a>
 ### [Integrating CompletionStage](#toc)
 ParSeq has an interface for integrating [CompletionStage](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/CompletionStage.html)/[CompletableFuture](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/CompletableFuture.html) from Java's concurrent library. This made integrating Java native async API with ParSeq easier. User can [create a Task](https://javadoc.io/static/com.linkedin.parseq/parseq/4.0.1/com/linkedin/parseq/Task.html#fromCompletionStage-java.lang.String-java.util.concurrent.Callable-) using a Callable returning a CompletionStage, this will set the value of task using value returned from the CompletionStage. 
 ```java
