@@ -44,7 +44,7 @@ For users come from other libraries, here is a table that might help to understa
 | Promise| Promise and Future are similar concepts. In ParSeq, users can also use CompletableFuture to create a Task.
 | Engine | Engine also similar to event loop, but has one loop per Plan
 | Callable | Callable can be a chunk of blocking or non-blocking code,
-| Task Composition | Similar to `Promise.resolve()` in JavaScript,  Task composition API's are used to replace "callback" like API.
+| Task Composition | Similar to `Promise.resolve()` in JavaScript,  Task composition API's are used to replace "callback"-alike API.
 <a name="creating-an-engine"></a>
 ## [Creating an Engine](#toc)
 
@@ -101,7 +101,7 @@ The Task interface contains multiple methods to create a task. Not all of them a
 | Task.value()| Create a Task which will be resolved using given value ; This is the method to use for wrapping a value.
 | Task.failure()|Create a Task which will fail with given exception ; This is the method to use for wrapping an exception.
 | Task.callable() | Wrap callable code into a Task; This is the method to use to wrap callable which returning a value into Task. Note this method should not be used for blocking execution that need to run for a long time. Task created by this method will block ParSeq engine to pick up other tasks in same plan, before this blocking code finish.|
-| Task.action() | Similar to Task.Callable(), but is for callable that does not return a value, for example, for code that run as side-effect
+| Task.action() | Similar to Task.callable(), but is for callable that does not return a value, for example, for code that run as side-effect
 | Task.blocking() | Wrap blocking code logic into a Task; This is the method to use to wrap callable into Task, but the callable will be running in another executor service. It uses more resource overhead than Task.callable(), but it will not block other tasks in the current plan to be picked up. Users are recommended to use this method to run blocking code that will run for a long time.
 | Task.async(Callable\<Promise\>) | To pass in a callable which return a Promise. This method is useful when for example integrating other async library with ParSeq |
 
