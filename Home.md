@@ -25,11 +25,14 @@ ParSeq 2.\*.\* requires java 8. If you are using older version of java please us
 
 See [CHANGELOG](https://github.com/linkedin/parseq/blob/master/CHANGELOG.md) for list of changes.
 
-## Resources
 
+## Resources
+To get started, it is recommended to read the [[User's Guide]] first. Users might also find [[Execution Model Introduction]] useful to help understand how ParSeq execute Task asynchronously.
+
+* [[User's Guide]]
 * [[Developer's Guide]]
 * [[Introductory Example]]
-* [[User's Guide]]
+* [[Execution Model Introduction]]
 * [[Mailing List|https://groups.google.com/forum/#!forum/parseq-framework]]
 
 ## Latest Javadoc
