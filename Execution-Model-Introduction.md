@@ -201,7 +201,7 @@ Task provides an API to create side effects. The side effect task can be created
 Note that side effect tasks have behavior that is very different from "non side effect task", such as `Task.action()`. The side effect task has following properties:
 > The side effect will complete successfully even though the underlying Task fails.\
 The side effect will always complete with a null value \
-If an exception is thrown in the Task supplying Callable then entire plan would fail with that exception and any subsequent tasks won't run. If this is not desired, one should use `.withSafeSideEffect()`
+If an exception is thrown in the Task supplying Callable then the entire plan would fail with that exception and any subsequent tasks won't run. If this is not desired, one should use `.withSafeSideEffect()`
  
 In implementation the side effect task starts asynchronously and it is started in a separate plan.
  
