@@ -27,7 +27,7 @@ See [CHANGELOG](https://github.com/linkedin/parseq/blob/master/CHANGELOG.md) for
 
 
 ## Resources
-To get started, it is recommended to read the [[User's Guide]] first. Users might also find [[Execution Model Introduction]] useful to help understand how ParSeq execute Task asynchronously.
+To get started, it is recommended to read the [[User's Guide]] first. Users might also find [[Execution Model Introduction]] useful to help understand how ParSeq execute Task asynchronously. There is also a [slide](https://www.slideshare.net/JunchuanWang/introduction-to-parseq-to-make-asynchronous-java-easier-238359121) created by the team to walk through the basics.
 
 * [[User's Guide]]
 * [[Developer's Guide]]
