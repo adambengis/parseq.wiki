@@ -16,9 +16,11 @@ Concurrency is the abstraction to the user that multiple tasks are "in progress"
  
 **Serial:**
 Similar to the concept of [Serializability](https://en.wikipedia.org/wiki/Serializability), serial means a group of execution units are run sequentially. In ParSeq, because the basic unit of execution is Task, therefore serial execution and sequential execution are the same thing.
+
+In the below example, Let's consider two user job T1 and T2. Let's assume each user job consist of 3 ParSeq tasks. First pictures shows User job T1 and T2 run in sequential, and second picture shows T1's tasks and T2's tasks are interleaved and run in serial.
 ![Serial vs Concurrent](images/serial_vs_concurrent.png)
  
-As will be mentioned in the later part of the doc, ParSeq engine ensures that for tasks in **one single plan**, `Task` is the basic unit of execution, and tasks in that plan will be run in serial. There will be no parallelism between CPU execution (although I/O can be conducted in parallel). Please don't confuse this definition with [Task.par()](https://javadoc.io/doc/com.linkedin.parseq/parseq/latest/com/linkedin/parseq/Task.html) since `Task.par()` actually means tasks are **submitted** to the engine in parallel and their child tasks will be run **concurrently**. No tasks will be truly running in **parallel** for one single plan.
+As will be mentioned in the later part of the doc, ParSeq engine ensures that for tasks in **one single plan**, `Task` is the basic unit of execution, and tasks in that plan will be run in serial. There will be no parallelism between CPU execution (although I/O can be conducted in parallel). Please don't confuse this definition with [Task.par()](https://javadoc.io/doc/com.linkedin.parseq/parseq/latest/com/linkedin/parseq/Task.html) since `Task.par()` actually means tasks are **submitted** to the engine in parallel and their child tasks will be run **concurrently**. **No** tasks will be truly running in **parallel** for one single plan.
  
 ## Introduction to Async programming using ParSeq
 Some background regarding Synchronous and [Asynchronous programming](https://en.wikipedia.org/wiki/Asynchrony_(computer_programming)) might help the user decide and understand when ParSeq should be used. **This section can be skipped if the reader already knows when to use and why to use ParSeq in your code.**
