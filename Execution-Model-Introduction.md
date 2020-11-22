@@ -200,8 +200,8 @@ An example to illustrate these two properties is as followed:
 ```java
 Task<String> fetchGoogle = fetchBody("http://www.google.com");
 Task<String> fetchBing = fetchBody("http://www.bing.com");
-Task<String> processGoogle = fetchGoogle.andThen(this::processBodoogley);
-Task<String> processGBing = fetchBing.andThen(this::processBody);
+Task<String> processGoogle = fetchGoogle.andThen(this::processBody);
+Task<String> processBing = fetchBing.andThen(this::processBody);
 ```
  
 The above example created 4 tasks, when they are run internally by an engine, they will run one after another, but not necessarily on the same thread.
